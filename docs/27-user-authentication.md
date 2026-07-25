@@ -48,7 +48,7 @@
 之后你在场地里到处走动，任何一个工作人员看一眼手环上的钢印，
 **不用翻花名册查你是谁**，只要确认"这个钢印是真的、没过期"，就放行。
 **手环自己就是证明**，服务器不需要为每个人建档——这就是 Token 的原理，
-本章要用的 **JWT** 正是这种"手环"，第 5 节会讲它长什么样、"钢印"怎么防伪造。
+本章要用的 **JWT** 正是这种"手环"，第 6 节会讲它长什么样、"钢印"怎么防伪造。
 
 ### 两者的取舍（读完上面两个类比再看这张表就清楚了）
 
@@ -62,11 +62,59 @@
 > **要点**：本书前后端分离（前端 fetch、后端只管接口），Token 更契合这个架构，
 > 所以本章选 JWT，不用传统 Session。**先记住类比，术语自然就懂了**：
 > 接下来 Authentication（认证）就是"入场核验你是谁"，
-> Authorization（授权，第 9 节稍微提到）是"核验完之后，你能进哪个区域"——门票和场地分区的关系。
+> Authorization（授权，第 10 节稍微提到）是"核验完之后，你能进哪个区域"——门票和场地分区的关系。
 
 ---
 
-## 2. 密码安全：为什么不能明文存储
+## 2. 完整流程地图：五个动作怎么拼成一次登录
+
+后面几节会分别实现五段代码，每段单独看都不难，容易迷路的地方是**"这五段东西怎么拼成一个整体"**。
+先看完整流程图，再逐段实现——这是本书一贯的做法（07 章的"任务规格卡"用的就是同一招）：
+
+```
+① 注册（一次性动作）
+   用户提交 username + password
+        │
+        ▼
+   服务器把密码"碎纸"成哈希，存进 users 表                 ← 第 3、5 节
+
+────────────────────────────────────────────────
+
+② 登录（每次重新打开 App，或令牌过期后才做一次）
+   用户提交 username + password
+        │
+        ▼
+   服务器核对密码（重新碎纸、比对碎屑）
+        │ 对上了
+        ▼
+   服务器签发一枚 JWT 令牌，回传给前端                     ← 第 6、7 节
+
+────────────────────────────────────────────────
+
+③ 前端存令牌（登录成功后做一次）
+   拿到令牌 → 存进 localStorage                            ← 第 9 节
+
+────────────────────────────────────────────────
+
+④ 之后每次调用"需要登录"的接口（高频，反复发生）
+   前端从 localStorage 取出令牌
+   放进请求头：Authorization: Bearer <令牌>                 ← 第 9 节
+        │
+        ▼
+⑤ 服务器验证令牌
+   检查令牌的"钢印"是否真实、是否过期
+        │ 通过                          │ 不通过
+        ▼                               ▼
+   放行，正常处理业务逻辑               拒绝，返回 401         ← 第 8 节
+```
+
+> **要点**：①②是"偶尔发生"的动作（相当于办入住、领手环）；④⑤是"每次请求都要跑"的动作
+> （相当于每次进场都要给工作人员看一眼手环）。分不清这两类动作各自发生的时机，
+> 是后面最容易卡住的地方——**卡住时回来看这张图，确认自己正卡在哪一步**。
+
+---
+
+## 3. 密码安全：为什么不能明文存储
 
 ```
 ❌ users 表：username="alice", password="123456"
@@ -103,7 +151,7 @@ pwd_context.verify("wrong-guess", hashed)      # False
 
 ---
 
-## 3. 数据库设计：users 表
+## 4. 数据库设计：users 表
 
 ```sql
 CREATE TABLE IF NOT EXISTS users (
@@ -124,7 +172,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 ---
 
-## 4. 注册接口
+## 5. 注册接口
 
 ```python
 # schemas/user.py
@@ -172,7 +220,7 @@ def register(user: UserCreate, db: sqlite3.Connection = Depends(get_db)):
 
 ---
 
-## 5. JWT 是什么
+## 6. JWT 是什么
 
 **JWT（JSON Web Token）= 一段可以被任何人读、但不能被伪造的"签过名的通行证"**。长相是三段用 `.` 连接的字符串：
 
@@ -186,12 +234,16 @@ eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbGljZSIsImV4cCI6MTc4ODk5OTk5OX0.4f8a2b...
 - **signature 才是安全核心**：服务端用只有自己知道的密钥（SECRET_KEY）对前两段签名。
   客户端如果篡改 payload（比如把用户名改成别人的），签名对不上，服务端立刻能识破
 
+下面这几行代码**只是为了让你看清楚 `encode`/`decode` 怎么用、payload 长什么样**——
+这不是你实际项目要写的代码。`SECRET_KEY` 这里先用一个明显是占位符的假值把例子跑通，
+真实项目该怎么管理密钥，代码下面马上说清楚：
+
 ```python
 # pip install "python-jose[cryptography]"
 from datetime import datetime, timedelta
 from jose import jwt
 
-SECRET_KEY = "先别硬编码，第 6 节马上讲怎么正确管理"
+SECRET_KEY = "just-a-placeholder-for-this-demo"     # ← 只是举例用的假值，见下方"要点"
 ALGORITHM = "HS256"
 
 token = jwt.encode(
@@ -202,18 +254,22 @@ payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])   # 密钥不对
 ```
 
 > **要点**：`SECRET_KEY` 泄露 = 任何人都能伪造任意用户的令牌——它是全系统最高级别的秘密，
-> **必须走 08 章的 `.env` 管理**，绝不写死在代码里、绝不进 Git。生成一个够随机的密钥：
+> **必须走 08 章的 `.env` 管理**，绝不写死在代码里、绝不进 Git。真实项目里，你**只运行一次**下面这条命令：
 >
 > ```bash
 > python3 -c "import secrets; print(secrets.token_hex(32))"
 > ```
 >
-> 把结果存进 `.env` 的 `SECRET_KEY=`，`config.py` 的 `Settings` 里加一个**无默认值**的
-> `secret_key: str`（08 章讲过：无默认值 = 忘配置直接启动报错，比运行到一半才炸更安全）。
+> 把打印出来的结果**复制粘贴**进 `.env` 文件的 `SECRET_KEY=` 后面，存成一个固定值——
+> 不是每次启动服务都重新生成一次（那样的话，服务一重启，之前发出去的所有令牌全部作废，
+> 这也是常见错误表里那条"重启后所有令牌都失效"的真正原因）。
+> `config.py` 的 `Settings` 里加一个**无默认值**的 `secret_key: str`（08 章讲过：无默认值 = 忘配置直接启动报错，
+> 比运行到一半才炸更安全）。**从下一节开始，你会看到代码里再也不会出现 `SECRET_KEY = "..."` 这一行**——
+> 全部改成 `from app.core.config import settings`，然后用 `settings.secret_key` 读取。
 
 ---
 
-## 6. 登录接口
+## 7. 登录接口
 
 ```python
 # routers/auth.py（续）
@@ -222,7 +278,7 @@ from datetime import datetime, timedelta
 from fastapi.security import OAuth2PasswordRequestForm
 from jose import jwt
 
-from app.core.config import settings   # settings.secret_key（第 5 节的密钥）
+from app.core.config import settings   # settings.secret_key（第 6 节讲过的密钥管理方式）
 
 @router.post("/login")
 def login(form: OAuth2PasswordRequestForm = Depends(), db: sqlite3.Connection = Depends(get_db)):
@@ -252,7 +308,7 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: sqlite3.Connection = 
 
 ---
 
-## 7. 保护路由：只有登录用户能访问
+## 8. 保护路由：只有登录用户能访问
 
 ```python
 # core/security.py
@@ -309,10 +365,10 @@ FastAPI 会自动按顺序解析整条链。没带令牌或令牌无效，请求
 
 ---
 
-## 8. 前端整合：拿到令牌、之后怎么用
+## 9. 前端整合：拿到令牌、之后怎么用
 
 ```javascript
-// 登录：注意是表单编码，不是 JSON（对应第 6 节的坑点）
+// 登录：注意是表单编码，不是 JSON（对应第 7 节的坑点）
 async function login(username, password) {
     const res = await fetch(`${API}/login`, {
         method: "POST",
@@ -344,7 +400,7 @@ async function getTodos() {
 
 ---
 
-## 9. 安全检查清单 + 进阶方向
+## 10. 安全检查清单 + 进阶方向
 
 上线前必须确认：
 
@@ -377,7 +433,7 @@ async function getTodos() {
 | 密码验证总是失败 | 哈希和验证用的不是同一个 `pwd_context` 配置 | 确保 hash/verify 用同一份 `CryptContext` 定义 |
 | bcrypt 安装报错 | 系统缺编译工具 | 用 `passlib[bcrypt]` 而不是裸 `passlib`，会带上预编译依赖 |
 | 401 但令牌看起来没过期 | 服务器和令牌里的时间不是同一时区 | 统一用 `datetime.utcnow()`，别混用本地时间 |
-| 用户名重复没报错反而 500 | 忘了 catch `IntegrityError` | 参照第 4 节，`try/except sqlite3.IntegrityError` |
+| 用户名重复没报错反而 500 | 忘了 catch `IntegrityError` | 参照第 5 节，`try/except sqlite3.IntegrityError` |
 
 ---
 
