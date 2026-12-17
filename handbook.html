@@ -1305,7 +1305,7 @@ curl -s -X PUT "http://127.0.0.1:8000/todos/1" \\
 curl -s -i -X DELETE "http://127.0.0.1:8000/todos/1"`},
 
 {cat:"test", title:"TestClient 自动化测试", kw:"pytest 单元测试 assert testclient",
- desc:"不启动 uvicorn，直接在内存里调用应用。需要 pip install pytest httpx2（装过 "fastapi[standard]" 就已带上）。",
+ desc:"不启动 uvicorn，直接在内存里调用应用。需要 pip install pytest httpx2（装过 fastapi[standard] 就已带上）。",
  code:`# test_main.py（文件名必须 test_ 开头）
 import pytest
 from fastapi.testclient import TestClient
