@@ -4,6 +4,8 @@
 > 预计学习时间：2~3 小时（边看边敲代码）。
 ::: details 关联教程
 [Kaggle-Python](https://www.kaggle.com/learn/python)
+[李勃老师-零到全栈](https://www.bilibili.com/video/BV16jREBdEX5)
+[从零成为全栈开发者（完整新手教程）](https://www.bilibili.com/video/BV14YxBzvEL4)
 :::
 
 ---

@@ -5,6 +5,7 @@
 > 预计学习时间：4~6 小时。建议先学完 01（Python 基础）和 04（FastAPI 入门）。
 ::: details 关联教程
 [OpenAI-Agentic AI](https://www.deeplearning.ai/courses/agentic-ai)
+[马克的技术工作坊](https://space.bilibili.com/1815948385/upload/video)
 :::
 
 ---

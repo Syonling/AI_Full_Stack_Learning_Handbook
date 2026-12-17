@@ -4,7 +4,10 @@
 > 本章基于 Apple 官方的 [Human Interface Guidelines（HIG）](https://developer.apple.com/design/human-interface-guidelines)
 > 和 Apple.com 本身（最好的活教材），把原则翻译成可直接落地的 CSS。
 > 预计学习时间：3~4 小时。强依赖 15 章（CSS）和 19 章（设计令牌）。
-
+::: details 关联教程
+[让无聊的UI界面焕然一新的简单方法](https://www.bilibili.com/video/BV13P4wzkEMi)
+[20分钟掌握苹果级丝滑动效](https://www.bilibili.com/video/BV1CLLW65Exx)
+:::
 ---
 
 ## 学习目标
