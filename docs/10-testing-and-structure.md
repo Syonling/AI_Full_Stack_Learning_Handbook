@@ -69,13 +69,20 @@ pip install pytest httpx        # TestClient 依赖 httpx
 
 ```python
 # test_main.py —— 与 main.py 放同一目录
+import pytest
 from fastapi.testclient import TestClient
 from main import app
 
-client = TestClient(app)      # 不需要启动 uvicorn！直接在内存里调用应用
+
+@pytest.fixture
+def client():
+    # with 块会触发 lifespan（09 章）：启动时建表，结束时收尾。
+    # 不需要启动 uvicorn！直接在内存里调用应用
+    with TestClient(app) as c:
+        yield c
 
 
-def test_create_todo():
+def test_create_todo(client):          # 参数名 = fixture 名，pytest 自动注入
     response = client.post("/todos", json={"title": "test todo"})
     assert response.status_code == 201          # 断言：不满足就算测试失败
     data = response.json()
@@ -84,12 +91,12 @@ def test_create_todo():
     assert "id" in data
 
 
-def test_get_missing_todo_returns_404():
+def test_get_missing_todo_returns_404(client):
     response = client.get("/todos/999999")
     assert response.status_code == 404
 
 
-def test_create_then_delete():
+def test_create_then_delete(client):
     # 先创建
     created = client.post("/todos", json={"title": "to be deleted"}).json()
     todo_id = created["id"]
@@ -100,11 +107,26 @@ def test_create_then_delete():
     assert client.get(f"/todos/{todo_id}").status_code == 404
 
 
-def test_validation_error():
+def test_validation_error(client):
     # title 为空字符串，应该被 Pydantic 拦下
     response = client.post("/todos", json={"title": ""})
     assert response.status_code == 422
 ```
+
+> **为什么要用 `with TestClient(app)`？** demo 的建表放在 lifespan 里（09 章）。
+> 直接 `TestClient(app)` 不会触发 lifespan，在一台还没有 `todos.db` 的电脑上跑测试，
+> 会报 `sqlite3.OperationalError: no such table: todos`。写成 `with` 块就会正常执行启动和关闭逻辑。
+
+::: details 旧版写法（demo 用 lifespan 之后会失败）
+```python
+client = TestClient(app)      # 不触发 lifespan → 全新环境下没有建表
+
+def test_create_todo():
+    response = client.post("/todos", json={"title": "test todo"})
+    ...
+```
+只有当建表代码写在模块顶层（07 章的基础版）时，这种写法才能通过。
+:::
 
 ### 运行
 
@@ -189,6 +211,9 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 
 # 生产环境的最简形态（去掉 --reload，加多个 worker 进程）
 uvicorn main:app --host 0.0.0.0 --port 8000 --workers 4
+
+# 等价的官方 CLI 写法（fastapi run = 生产模式，默认监听 0.0.0.0）
+fastapi run main.py --workers 4
 ```
 
 生产部署还涉及 HTTPS、进程守护、反向代理（Nginx）、容器（Docker）——现阶段了解名词即可。
@@ -203,10 +228,11 @@ uvicorn main:app --host 0.0.0.0 --port 8000 --workers 4
 |---|---|---|
 | **ORM** | SQLAlchemy（或 SQLModel） | 用 Python 类代替手写 SQL，是业界主流做法；SQLModel 由 FastAPI 作者开发，和 Pydantic 无缝衔接 |
 | **数据库迁移** | Alembic | 表结构变更的版本管理（生产环境不能随便删库重建） |
-| **用户认证** | OAuth2 + JWT | 几乎所有真实应用都需要登录；FastAPI 官方教程有完整章节 |
+| **用户认证** | OAuth2 + JWT | 本书 [27 章](27-user-authentication.md) 已讲基础版；进阶看 FastAPI 官方安全章节 |
 | **异步深入** | async/await、异步数据库驱动 | 高并发场景的必备 |
 | **更大的数据库** | PostgreSQL | SQLite 适合学习和小工具，多用户生产应用一般用 PostgreSQL |
-| **容器化** | Docker | 部署的行业标准 |
+| **容器化** | Docker / Docker Compose | 部署的行业标准，见 [11 章](11-deployment.md) 和 [28 章](28-poetry-and-docker.md) |
+| **依赖管理** | uv / Poetry | 比 requirements.txt 更可靠的依赖锁定，见 [28 章](28-poetry-and-docker.md) |
 
 推荐资源：
 

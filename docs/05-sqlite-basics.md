@@ -318,4 +318,4 @@ new_id = conn.execute("INSERT INTO todos (title) VALUES (?)", ("x",)).lastrowid
 5. 删除一本书，再查一次确认删掉了。
 6. 用终端 `sqlite3` 命令行打开数据库文件，`.tables` 和 `SELECT` 验证。
 
-> 下一章：[07 · FastAPI + SQLite 整合](07-fastapi-sqlite-crud.md) —— 把这两章的知识拼成完整后端！
+> 下一章：[06 · FastAPI 进阶](06-fastapi-advanced.md) —— 学完它，07 章就能把 FastAPI 和 SQLite 拼成完整后端！

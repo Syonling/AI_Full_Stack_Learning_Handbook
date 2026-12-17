@@ -176,7 +176,7 @@ def get_todo(todo_id: int):
 
 ### 问题场景
 
-你的前端页面（比如直接双击打开的 main.html，或跑在 `http://localhost:3000`）
+你的前端页面（比如直接双击打开的 `demo/frontend/index.html`，或跑在 `http://localhost:3000`）
 去 fetch 后端 `http://127.0.0.1:8000` 时，浏览器会报错：
 
 ```
@@ -254,6 +254,25 @@ def create_todo(db = Depends(get_db)):     # 每个请求都拿到全新的连�
 3. **好测试**：测试时可以替换掉依赖
 
 > 第 07 章会用它管理 SQLite 连接，这是最经典的应用场景。
+
+### 6.1 官方推荐的新写法：`Annotated`
+
+FastAPI 官方文档现在统一推荐用 `typing.Annotated` 声明依赖。效果完全一样，好处是**类型和依赖写在一处、可以起别名复用**：
+
+```python
+from typing import Annotated
+import sqlite3
+from fastapi import Depends
+
+# 起一个别名：以后所有路由都写 db: DB 就行
+DB = Annotated[sqlite3.Connection, Depends(get_db)]
+
+@app.get("/todos")
+def list_todos(db: DB):
+    ...
+```
+
+本书的 demo 和 07~27 章为了让"依赖从哪来"一眼可见，仍用 `db = Depends(get_db)` 的经典写法。两种写法可以混用，读到哪种都要认识。
 
 ---
 

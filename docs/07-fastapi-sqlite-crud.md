@@ -384,8 +384,9 @@ uvicorn main:app --reload
    45 分钟内独立完成且五个接口全部可用，才算通过本章。没过就找出卡住的步骤，回对应章节补，改天再测。
 2. 给 `GET /todos` 增加 `offset: int = 0` 查询参数，实现分页（`LIMIT ? OFFSET ?`）。
 3. 增加 `GET /todos/search?keyword=xxx` 接口，用 `LIKE` 模糊搜索 title。
+   （提示：它必须注册在 `GET /todos/{todo_id}` **之前**，否则 "search" 会被当成 todo_id 而返回 422——04 章第 4 节的坑。）
 4. 给表增加 `created_at` 字段（提示：`TEXT DEFAULT (datetime('now'))`），
    删掉旧的 todos.db 重启后观察效果。
 5. 增加 `DELETE /todos` 接口（清空所有），并思考：这样的接口危险吗？该不该做二次确认？
 
-> 下一章：[06 · 测试与项目结构](10-testing-and-structure.md) —— 让你的代码可验证、可扩展。
+> 下一章：[08 · 配置管理与环境变量](08-config-and-env.md) —— 把写死的配置抽出来，开始给 demo 加"生产四件套"。

@@ -58,6 +58,7 @@ my_project/
 │   ├── core/
 │   │   ├── __init__.py
 │   │   ├── config.py         # 08 章的 Settings
+│   │   ├── lifespan.py       # 09 章的 lifespan（启动时 init_db）
 │   │   └── logging.py        # 03 章的日志配置，抽成函数 setup_logging()
 │   ├── db/
 │   │   ├── __init__.py
@@ -85,7 +86,7 @@ from fastapi import FastAPI
 
 from app.core.config import settings
 from app.core.logging import setup_logging
-from app.db.database import lifespan          # init_db 挪进 lifespan
+from app.core.lifespan import lifespan        # 里面调用 app.db.database.init_db()
 from app.routers import todos, users
 
 setup_logging(settings.log_level)
@@ -112,7 +113,7 @@ from app.core.config import settings      # app/core/config.py
 
 两个新手必踩的坑：
 
-1. **`__init__.py` 通常留空即可**——它可以写代码（比如在里面做汇总导出），但初学阶段空文件最safe
+1. **`__init__.py` 通常留空即可**——它可以写代码（比如在里面做汇总导出），但初学阶段空文件最稳妥
 2. **启动位置变了**：包结构下 uvicorn 要在**项目根目录**（app 的上一级）启动，模块路径带包名：
 
    ```bash

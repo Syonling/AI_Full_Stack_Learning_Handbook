@@ -281,5 +281,5 @@ CDN 方式适合学习；真实 Vue 项目用**构建工具**组织，几个必�
 > 🎓 前端三件套 + Vue 的地基到此打完：**HTML/CSS/JS → Vue** 负责用户看到的一切，
 > **FastAPI + SQLite** 负责数据与逻辑，**Git + Docker** 负责交付上线。
 > 但先别合上书——同组还有两堂"功力课"：[18 · 前端工程组织](18-frontend-engineering.md)
-> 和 [19 · 设计美学：Apple 风格](19-apple-design.md)；然后从 [21 章](21-audio-overview.md) 起，
-> 把这一切组装成一个真正的音频产品。
+> 和 [19 · 设计美学：Apple 风格](19-apple-design.md)；然后在 [31](31-agent-from-scratch.md)、[32](32-agent-with-sdk.md) 章的项目实践里，
+> 把后端、前端和 AI Agent 组装成一个真正能用的产品。

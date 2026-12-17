@@ -148,7 +148,11 @@ python3 -m venv .venv && source .venv/bin/activate    # 01 章
 pip install -r requirements.txt                       # 01 章
 uvicorn main:app --reload                             # 04 章
 uvicorn app.main:app --reload                         # 20 章（包结构）
-python3 -m http.server 3000                           # 18/21 章（前端服务器）
+python3 -m http.server 3000                           # 18 章（前端服务器）
+fastapi dev main.py                                   # 04 章（官方 CLI，等价于 uvicorn --reload）
+poetry install / poetry run pytest                    # 28 章
+uv sync / uv run pytest                               # 28 章
+docker compose up -d                                  # 28 章
 pytest -v                                             # 10 章
 git status / add / commit / push                      # 02 章
 docker build -t name . && docker run -p 8000:8000 name   # 11 章
@@ -246,11 +250,12 @@ grep "ERROR" app.log | wc -l
 # 实时只看含 WARNING 以上的日志
 tail -f app.log | grep -E "WARNING|ERROR"
 
-# 找出上传目录里最大的 5 个音频文件（音频项目实用）
+# 找出某个目录里最大的 5 个文件（-S 按大小排序，第一行是 total）
 ls -lhS uploads/ | head -6
 
-# 整个项目多大（排除虚拟环境）
-du -sh . --exclude=.venv 2>/dev/null || du -sh .
+# 整个项目多大（排除虚拟环境；macOS 自带的 du 用 -I 排除，Linux 用 --exclude）
+du -sh -I .venv .          # macOS
+du -sh --exclude=.venv .   # Linux
 
 # 历史命令里找"我上次那条 docker 命令怎么写的"
 history | grep docker
@@ -312,7 +317,7 @@ mkdir tmp; cd tmp                       # ;  = 不管成败都继续
 
 1. 用 `tail -f` 跟踪 demo 的日志，另开终端 curl 几个接口，观察日志实时滚动。
 2. 故意再启动一个 uvicorn 制造端口冲突，用第 4 节的三步剧本解决它。
-3. 给 demo 的 todos.db：调好 `.mode box`，跑一条 JOIN 查询（21 章学的），
+3. 给 demo 的 todos.db：调好 `.mode box`，跑一条 `SELECT done, COUNT(*) FROM todos GROUP BY done;` 统计查询，
    然后 `.backup` 一份、再导一份 CSV 用表格软件打开。
 4. 写一条你自己的组合拳：统计 demo 的 `app/` 目录下所有 .py 文件的总行数
    （提示：`find` + `cat` 或 `wc`，答案不唯一）。

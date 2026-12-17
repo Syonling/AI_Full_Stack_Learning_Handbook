@@ -14,6 +14,16 @@ export default defineConfig({
   // docs/ 正文保留了指向站点之外的相对链接（如 ../demo/），按约定不修改正文
   ignoreDeadLinks: true,
 
+  // 隐藏（不删除）的章节：文件仍保留在仓库里，但不参与站点构建、不出现在目录和搜索中。
+  // 恢复方法：从这里删掉对应文件名，并把 sidebar 里注释掉的分组取消注释。
+  srcExclude: [
+    '21-audio-overview.md',
+    '22-audio-playback.md',
+    '23-audio-upload-recording.md',
+    '24-ai-voice-synthesis.md',
+    '25-audio-timeline.md',
+  ],
+
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }]],
 
   // 代码高亮：VitePress 内置 Shiki，原生支持 python / js / html / bash / json 等
@@ -42,6 +52,10 @@ export default defineConfig({
           { text: '01 · Python 后端基础', link: '/01-python-backend-basics' },
           { text: '02 · Git 版本控制', link: '/02-git-basics' },
           { text: '03 · 日志与调试', link: '/03-logging-and-debugging' },
+          // 后插入的章节放组末，保持组内编号升序
+          { text: '28 · Poetry 与 Docker 入门', link: '/28-poetry-and-docker' },
+          { text: '29 · AI 编程助手与 Harness', link: '/29-ai-coding-harness' },
+          { text: '30 · VS Code 插件推荐', link: '/30-vscode-extensions' },
         ],
       },
       {
@@ -70,7 +84,10 @@ export default defineConfig({
       {
         text: '进阶选修',
         collapsed: false,
-        items: [{ text: '12 · AI Agent 开发', link: '/12-ai-agents' }],
+        items: [
+          { text: '12 · AI Agent 开发', link: '/12-ai-agents' },
+          { text: '33 · 2026 技术新动向', link: '/33-whats-new-2026' },
+        ],
       },
       {
         text: '前端开发',
@@ -86,16 +103,25 @@ export default defineConfig({
         ],
       },
       {
-        text: '项目实践：音频应用',
+        text: '项目实践：从 0 写 Agent',
         collapsed: false,
         items: [
-          { text: '21 · 音频应用总览与选型', link: '/21-audio-overview' },
-          { text: '22 · 音频播放与播放器', link: '/22-audio-playback' },
-          { text: '23 · 素材入库：上传与录音', link: '/23-audio-upload-recording' },
-          { text: '24 · AI 语音合成', link: '/24-ai-voice-synthesis' },
-          { text: '25 · 时间轴编辑器（毕业项目）', link: '/25-audio-timeline' },
+          { text: '31 · 手写带记忆的 Agent', link: '/31-agent-from-scratch' },
+          { text: '32 · 用官方 SDK 写 Agent', link: '/32-agent-with-sdk' },
         ],
       },
+      // ── 已隐藏：项目实践·音频应用（文件保留，见上方 srcExclude）──
+      // {
+      //   text: '项目实践：音频应用',
+      //   collapsed: false,
+      //   items: [
+      //     { text: '21 · 音频应用总览与选型', link: '/21-audio-overview' },
+      //     { text: '22 · 音频播放与播放器', link: '/22-audio-playback' },
+      //     { text: '23 · 素材入库：上传与录音', link: '/23-audio-upload-recording' },
+      //     { text: '24 · AI 语音合成', link: '/24-ai-voice-synthesis' },
+      //     { text: '25 · 时间轴编辑器（毕业项目）', link: '/25-audio-timeline' },
+      //   ],
+      // },
       {
         text: '附录',
         collapsed: false,

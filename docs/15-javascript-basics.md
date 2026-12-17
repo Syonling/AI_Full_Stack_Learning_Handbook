@@ -11,7 +11,7 @@
 2. 掌握变量、函数、数组、对象——并知道和 Python 的对应关系
 3. 会操作 DOM：查找元素、改内容、改样式、增删节点
 4. 会监听事件（点击、输入、提交）
-5. 能完整看懂你的 main.html 里那段 `<script>`
+5. 能完整看懂 13 章 Audio Book 原型（main.html）里那段 `<script>`
 
 ---
 
@@ -23,7 +23,7 @@
     <script src="app.js" defer></script>
 </head>
 
-<!-- 方式 2：<script> 标签放在 </body> 前（你的 main.html 是这种，效果同 defer）-->
+<!-- 方式 2：<script> 标签放在 </body> 前（Audio Book 原型 main.html 是这种，效果同 defer）-->
 <body>
     ...页面内容...
     <script>
@@ -144,7 +144,7 @@ const target = todos.find((t) => t.id === 2);   // 找不到返回 undefined
 ```
 
 注意这个模式：**`map(箭头函数)`——把函数作为参数传进去**。
-你的 main.html 里 `data.map(item => item.text).join("\n")` 就是它：提取每条的 text，再用换行拼起来。
+Audio Book 原型里 `data.map(item => item.text).join("\n")` 就是它：提取每条的 text，再用换行拼起来。
 
 ---
 
@@ -160,7 +160,7 @@ const btn = document.querySelector("#submitButton");   // 按 id 找
 const card = document.querySelector(".card");          // 按 class 找第一个
 const items = document.querySelectorAll("li");         // 找全部（可遍历）
 
-// 老写法（你的 main.html 用的这种，效果一样）
+// 老写法（Audio Book 原型 main.html 用的这种，效果一样）
 const btn2 = document.getElementById("submitButton");
 ```
 
@@ -224,7 +224,7 @@ form.addEventListener("submit", (event) => {
 
 ---
 
-## 7. 综合解读：你的 main.html 脚本
+## 7. 综合解读：Audio Book 原型的脚本
 
 现在逐行看懂它（简化注释版）：
 
@@ -252,7 +252,7 @@ submitButton.addEventListener('click', async () => {        // 6. 监听点击
 
 ## 8. 三件后面必用的散装武器
 
-这三样在音频项目章节（21~25）里高频出现，提前备好：
+这三样在真实前端项目里高频出现（16 章练习、轮询后台任务状态、播放进度刷新……），提前备好：
 
 ### 8.1 定时器：setTimeout / setInterval
 
@@ -272,7 +272,7 @@ clearTimeout(id1);
 clearInterval(id2);
 ```
 
-记住这个模式——**"开定时器时就想好谁来 clear 它"**。24 章的轮询、25 章的播放调度器
+记住这个模式——**"开定时器时就想好谁来 clear 它"**。"每秒查一次任务好了没"的轮询、播放器的进度刷新
 全靠 setInterval，而它们的 bug 也几乎全是"忘了 clear"。
 
 ### 8.2 展开运算符 `...`

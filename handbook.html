@@ -174,12 +174,14 @@ const CATS = {
   html:    "HTML",
   css:     "CSS",
   js:      "JavaScript",
-  audio:   "音频开发",
+  // audio:   "音频开发",   // 已隐藏：数据保留在 ALL_DATA 里，不显示（见下方 HIDDEN_CATS）
   term:    "终端命令",
+  tools:   "工具链（uv/Poetry/Docker）",
 };
+const HIDDEN_CATS = new Set(["audio"]);
 
 /* 每条 = { cat, title, desc, code, tip?, kw(额外搜索词) } */
-const DATA = [
+const ALL_DATA = [
 
 /* ── Python 基础 ─────────────────────────────── */
 {cat:"python", title:"创建并激活虚拟环境 venv", kw:"virtual environment 环境隔离 activate",
@@ -191,7 +193,7 @@ deactivate                     # 退出`,
 
 {cat:"python", title:"pip 安装与导出依赖", kw:"install requirements 包管理",
  desc:"安装库、查看已装的库、导出/恢复依赖清单。",
- code:`pip install fastapi uvicorn        # 安装
+ code:`pip install "fastapi[standard]"    # 安装（带 uvicorn 等常用依赖；zsh 下要加引号）
 pip list                           # 查看已安装
 pip freeze > requirements.txt      # 导出依赖清单
 pip install -r requirements.txt    # 按清单安装`},
@@ -1202,7 +1204,7 @@ def create_user(email: str, background_tasks: BackgroundTasks):
 {cat:"config", title:"uvicorn 日志 vs 你的日志", kw:"access log 访问日志 no-access-log 重复",
  desc:"uvicorn 自带访问日志（格式固定、无耗时）；你的中间件日志可自由控制。两者并存或关掉一个。",
  code:`INFO:  127.0.0.1 - "GET /todos" 200 OK   ← uvicorn 的
-2026.. INFO app.main - GET /todos -> 200 (3.2ms) ← 你的
+2026.. INFO main - GET /todos -> 200 (3.2ms) ← 你的
 
 # 只留自己的：
 uvicorn main:app --no-access-log`},
@@ -1239,14 +1241,15 @@ Restart=always        # ← 崩溃自动重启
 
 {cat:"deploy", title:"最小 Dockerfile", kw:"docker 容器 镜像 打包",
  desc:"把「代码+依赖+运行环境」打包成镜像，任何机器行为一致。菜谱=Dockerfile，便当=镜像，开吃=容器。",
- code:`FROM python:3.12-slim
+ code:`FROM python:3.13-slim
 WORKDIR /code
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app/ ./app/
+WORKDIR /code/app          # demo 的模块用顶层 import（from config import ...），要在 app/ 里启动
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]`,
- tip:"配 .dockerignore（.venv/、*.db、.env）防止垃圾进镜像。容器里必须监听 0.0.0.0。"},
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]`,
+ tip:"配 .dockerignore（.venv/、*.db、.env）防止垃圾进镜像。容器里必须监听 0.0.0.0。多个服务一起跑用 Docker Compose（28 章）。"},
 
 {cat:"deploy", title:"docker 构建与运行", kw:"build run ps logs stop 命令",
  desc:"构建镜像、运行容器、日常管理。",
@@ -1304,18 +1307,23 @@ curl -s -i -X DELETE "http://127.0.0.1:8000/todos/1"`},
 {cat:"test", title:"TestClient 自动化测试", kw:"pytest 单元测试 assert testclient",
  desc:"不启动 uvicorn，直接在内存里调用应用。需要 pip install pytest httpx。",
  code:`# test_main.py（文件名必须 test_ 开头）
+import pytest
 from fastapi.testclient import TestClient
 from main import app
 
-client = TestClient(app)
+@pytest.fixture
+def client():
+    with TestClient(app) as c:     # with 写法会触发 lifespan（建表等启动逻辑）
+        yield c
 
-def test_create_todo():
+def test_create_todo(client):
     response = client.post("/todos", json={"title": "test"})
     assert response.status_code == 201
     assert response.json()["title"] == "test"
 
-def test_missing_returns_404():
-    assert client.get("/todos/999999").status_code == 404`},
+def test_missing_returns_404(client):
+    assert client.get("/todos/999999").status_code == 404`,
+ tip:"不用 with 直接写 client = TestClient(app)，lifespan 不会运行，全新数据库会报 no such table。详见 10 章。"},
 
 {cat:"test", title:"运行 pytest", kw:"run test 跑测试",
  desc:"自动发现所有 test_*.py 里的 test_* 函数。",
@@ -1337,7 +1345,7 @@ conn.set_trace_callback(print)     # 之后每条 SQL 都会打印出来`},
 {cat:"errors", title:"ModuleNotFoundError: No module named 'fastapi'", kw:"找不到模块 导入失败",
  desc:"虚拟环境没激活，或者没在这个环境里装过包。",
  code:`source .venv/bin/activate
-pip install fastapi uvicorn
+pip install "fastapi[standard]"
 pip list        # 确认装上了`},
 
 {cat:"errors", title:"Error loading ASGI app: Could not import module \"main\"", kw:"uvicorn 启动失败 导入",
@@ -1445,7 +1453,7 @@ import anthropic
 client = anthropic.Anthropic()   # 自动读环境变量里的 key
 
 response = client.messages.create(
-    model="claude-opus-4-8",
+    model="claude-opus-5-5",
     max_tokens=16000,
     messages=[{"role": "user", "content": "Hello!"}],
 )
@@ -1474,7 +1482,7 @@ for block in response.content:
 
 while True:
     response = client.messages.create(
-        model="claude-opus-4-8", max_tokens=16000,
+        model="claude-opus-5-5", max_tokens=16000,
         tools=tools, messages=messages,
     )
     if response.stop_reason != "tool_use":
@@ -1506,7 +1514,7 @@ def get_weather(location: str) -> str:
     return f"Sunny, 22°C in {location}"
 
 runner = client.beta.messages.tool_runner(
-    model="claude-opus-4-8", max_tokens=16000,
+    model="claude-opus-5-5", max_tokens=16000,
     tools=[get_weather],
     messages=[{"role": "user", "content": "Weather in Paris?"}],
 )
@@ -1516,7 +1524,7 @@ for message in runner:      # 自动执行工具直到完成
 {cat:"agent", title:"System Prompt 系统提示词", kw:"system 角色设定 人设 指令",
  desc:"定义模型的角色、行为规范。和 user 消息分开，是给模型的「岗位说明书」。",
  code:`response = client.messages.create(
-    model="claude-opus-4-8",
+    model="claude-opus-5-5",
     max_tokens=16000,
     system="You are a helpful coding assistant. Always answer in Chinese.",
     messages=[{"role": "user", "content": "How do I read a JSON file?"}],
@@ -1530,7 +1538,7 @@ for message in runner:      # 自动执行工具直到完成
     {"role": "user", "content": "What's my name?"},   # 模型能答对，
 ]                                                      # 因为历史都发过去了
 response = client.messages.create(
-    model="claude-opus-4-8", max_tokens=16000, messages=messages,
+    model="claude-opus-5-5", max_tokens=16000, messages=messages,
 )`},
 
 {cat:"agent", title:"什么是 MCP？", kw:"model context protocol 协议 标准 连接 集成",
@@ -1546,7 +1554,7 @@ response = client.messages.create(
 {cat:"agent", title:"在 API 中使用远程 MCP Server", kw:"mcp_servers mcp_toolset 远程 连接服务",
  desc:"声明 Server 地址 + 授权模型使用它的工具集，两者必须成对出现。连接由 API 服务端完成。",
  code:`response = client.beta.messages.create(
-    model="claude-opus-4-8", max_tokens=16000,
+    model="claude-opus-5-5", max_tokens=16000,
     betas=["mcp-client-2025-11-20"],
     mcp_servers=[{
         "type": "url",
@@ -1557,12 +1565,12 @@ response = client.messages.create(
     messages=[{"role": "user", "content": "Use the available tools"}],
 )`},
 
-{cat:"agent", title:"自己写一个 MCP Server", kw:"fastmcp server 开发 暴露接口",
+{cat:"agent", title:"自己写一个 MCP Server", kw:"mcpserver fastmcp server 开发 暴露接口",
  desc:"把你的服务（如 FastAPI 后端、SQLite 数据）暴露给任意 Agent 使用。写法风格和 FastAPI 很像。",
  code:`# pip install "mcp[cli]"
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer    # mcp 2.x；1.x 里叫 FastMCP
 
-mcp = FastMCP("my-todos")
+mcp = MCPServer("my-todos")
 
 @mcp.tool()
 def list_todos() -> list[dict]:
@@ -1603,7 +1611,7 @@ description: 当用户要求生成数据库统计报表时使用。
 # 基本调用
 from langchain_anthropic import ChatAnthropic
 
-model = ChatAnthropic(model="claude-opus-4-8")
+model = ChatAnthropic(model="claude-opus-5-5")
 response = model.invoke("What is the capital of France?")
 print(response.content)    # Paris`},
 
@@ -1617,7 +1625,7 @@ prompt = ChatPromptTemplate.from_messages([
     ("system", "You are a translator. Translate to {language}."),
     ("user", "{text}"),
 ])
-model = ChatAnthropic(model="claude-opus-4-8")
+model = ChatAnthropic(model="claude-opus-5-5")
 
 chain = prompt | model | StrOutputParser()    # ★ 链
 
@@ -1651,9 +1659,9 @@ print(response.tool_calls)
 #          └→ END（模型不再要工具时）`,
  tip:"进阶价值：内置 checkpoint 状态持久化、human-in-the-loop 人工审批、多 Agent 协作。"},
 
-{cat:"agent", title:"LangGraph 预置 ReAct Agent", kw:"create_react_agent prebuilt 快速创建",
- desc:"一行创建完整 Agent（含工具执行和循环）——手写循环的图版本。",
- code:`from langgraph.prebuilt import create_react_agent
+{cat:"agent", title:"LangChain 1.x 预置 Agent：create_agent", kw:"create_agent create_react_agent prebuilt 快速创建 langgraph",
+ desc:"一行创建完整 Agent（含工具执行和循环），底层跑在 LangGraph 上——手写循环的图版本。旧的 create_react_agent 已弃用。",
+ code:`from langchain.agents import create_agent
 from langchain_anthropic import ChatAnthropic
 from langchain_core.tools import tool
 
@@ -1662,10 +1670,10 @@ def get_weather(location: str) -> str:
     """Get current weather for a location."""
     return f"Sunny, 22°C in {location}"
 
-model = ChatAnthropic(model="claude-opus-4-8")
-agent = create_react_agent(model, tools=[get_weather])
+model = ChatAnthropic(model="claude-opus-5-5")
+agent = create_agent(model, tools=[get_weather], system_prompt="You are helpful.")
 
-result = agent.invoke({"messages": [("user", "Weather in Paris?")]})
+result = agent.invoke({"messages": [{"role": "user", "content": "Weather in Paris?"}]})
 print(result["messages"][-1].content)`},
 
 {cat:"agent", title:"LangGraph 手动构图", kw:"stategraph add_node add_edge compile typeddict",
@@ -1701,11 +1709,12 @@ graph.add_conditional_edges("count", should_continue)`},
 {cat:"agent", title:"Agent 技术选型速查", kw:"选择 对比 框架选型 什么时候用",
  desc:"从简单到复杂：官方 SDK → LangChain → LangGraph。不确定时从最简单的开始。",
  code:`学习原理 / 简单应用      → 官方 anthropic SDK（手写循环）
+产品级 Agent（记忆/护栏/多Agent）→ 官方 Agent SDK（OpenAI Agents SDK / Claude Agent SDK）
 固定流程管道（翻译→摘要）  → LangChain LCEL
 复杂 Agent（循环/审批/多Agent）→ LangGraph
 接第三方服务（GitHub/Slack）  → MCP（用现成 Server）
 教 Agent 领域规范          → Skill（按需加载知识）`,
- tip:"初学路线：先弄懂手写循环（内功）→ 再学 create_react_agent（工程实践）→ MCP/Skill 用时查文档。"},
+ tip:"初学路线：先弄懂手写循环（内功，31 章）→ 再用官方 SDK 做项目（32 章）→ LangGraph / MCP / Skill 用时查文档。"},
 
 {cat:"agent", title:"Agent 常见错误", kw:"401 死循环 token 工具不调用 排错",
  desc:"Agent 开发最常踩的几个坑。",
@@ -2518,7 +2527,118 @@ sudo 命令      错误被放大 → 教程叫你 sudo pip 的别照做
 kill -9        不给程序清理机会 → 先普通 kill
 mv a b         b 存在直接覆盖 → 移动前 ls 确认
 来路不明的命令  看不懂就别贴 → 先问 AI 这条命令做什么`},
+
+/* ── 工具链 ─────────────────────────────── */
+{cat:"tools", title:"uv：新一代 Python 项目管理", kw:"uv init add sync run 依赖 虚拟环境 pyproject",
+ desc:"一个工具管 Python 版本、虚拟环境、依赖和锁文件，速度很快。详见 28 章。",
+ code:`uv init --bare             # 只生成 pyproject.toml
+uv add fastapi             # 添加依赖（自动建 .venv、写锁文件 uv.lock）
+uv add --dev pytest ruff   # 开发依赖
+uv sync                    # 按锁文件还原环境（clone 别人项目后第一步）
+uv run pytest              # 在项目环境里运行命令，无需手动激活`,
+ tip:"pyproject.toml 和 uv.lock 都要提交到 Git；.venv/ 不提交。"},
+
+{cat:"tools", title:"Poetry 2.x 常用命令", kw:"poetry add install env activate lock group",
+ desc:"Poetry 2.x 使用标准 [project] 表；纯应用项目加 package-mode = false。详见 28 章。",
+ code:`poetry init                        # 交互式生成 pyproject.toml
+poetry add fastapi                 # 添加依赖
+poetry add --group dev pytest      # 开发依赖
+poetry install                     # 按 poetry.lock 安装
+poetry run uvicorn main:app        # 在虚拟环境里运行
+eval $(poetry env activate)        # 激活虚拟环境（2.x 起 poetry shell 已移除）`},
+
+{cat:"tools", title:"Docker Compose：一条命令起整套服务", kw:"docker compose up down logs compose.yaml volume",
+ desc:"用 compose.yaml 描述多个容器（API + 数据库），一起启动、一起停止。详见 28 章。",
+ code:`# compose.yaml（新版不需要 version 字段）
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DB_FILENAME: data/todos.db
+    volumes: ["todo-data:/code/data"]
+volumes:
+  todo-data:
+
+# 命令（注意是 docker compose，中间是空格）
+docker compose up -d --build   # 构建并后台启动
+docker compose logs -f api     # 看日志
+docker compose down            # 停止并删除容器（卷保留）`},
+
+{cat:"tools", title:"AGENTS.md / CLAUDE.md：给 AI 编程助手的项目说明", kw:"agents.md claude.md harness 编程助手 规范",
+ desc:"放在仓库根目录，AI 编程助手每次启动都会读。写清楚怎么跑、怎么测、有什么规矩。详见 29 章。",
+ code:`# AGENTS.md
+## 运行
+cd demo/app && fastapi dev main.py
+## 测试
+pytest -q          # 改完代码必须全部通过
+## 规范
+- 用 Ruff 格式化；SQL 一律参数化查询
+- 不要修改 .env；不要提交数据库文件`,
+ tip:"Claude Code 读 CLAUDE.md，可以在里面写一行 @AGENTS.md 引用同一份内容。"},
+
+/* ── Agent 补充（官方 SDK / 记忆）──────────────── */
+{cat:"agent", title:"OpenAI Agents SDK 最小示例", kw:"openai-agents runner function_tool agent sdk",
+ desc:"Runner 负责循环，@function_tool 从函数签名和 docstring 生成工具定义。详见 12 章第 7.2 节、32 章。",
+ code:`# pip install openai-agents
+from agents import Agent, Runner, SQLiteSession, function_tool
+
+@function_tool
+def get_weather(city: str) -> str:
+    """Get the current weather for a city."""
+    return f"Sunny, 22°C in {city}"
+
+agent = Agent(name="Assistant", instructions="Be concise.", tools=[get_weather])
+session = SQLiteSession("user-1", db_path="sessions.db")   # 多轮记忆
+result = Runner.run_sync(agent, "Weather in Paris?", session=session)
+print(result.final_output)`,
+ tip:"在 async def（如 FastAPI 接口）里要用 await Runner.run(...)，不能用 run_sync。"},
+
+{cat:"agent", title:"危险操作要人工确认（needs_approval）", kw:"human in the loop 审批 interruptions approve reject",
+ desc:"OpenAI Agents SDK：工具加 needs_approval=True，运行会暂停在 result.interruptions，确认后继续。详见 32 章第 4.2 节。",
+ code:`@function_tool(needs_approval=True)
+async def delete_todo(todo_id: int) -> str: ...
+
+result = await Runner.run(agent, "删掉 3 号")
+while result.interruptions:
+    state = result.to_state()
+    for item in result.interruptions:
+        state.approve(item)        # 或 state.reject(item)
+    result = await Runner.run(agent, state)`},
+
+{cat:"agent", title:"输入护栏的两个坑", kw:"guardrail input_guardrail run_in_parallel session 误伤",
+ desc:"① 默认和主 Agent 并行运行，被拦下时主 Agent 可能已经花了钱、执行了工具；② 用了 Session 时护栏收到整段历史。详见 32 章第 3.1 节。",
+ code:`@input_guardrail(run_in_parallel=False)   # 先检查，通过了再开始
+async def topic_guardrail(ctx, agent, input):
+    text = latest_user_text(input)         # 只判断最新一句，别判断整段历史
+    ...
+    return GuardrailFunctionOutput(output_info=check, tripwire_triggered=not check.on_topic)`},
+
+{cat:"agent", title:"Claude Agent SDK：自定义工具", kw:"claude-agent-sdk tool create_sdk_mcp_server allowed_tools mcp__",
+ desc:"工具打包成进程内 MCP Server；工具全名是 mcp__{server}__{tool}。详见 32 章第 8 节。",
+ code:`from claude_agent_sdk import ClaudeAgentOptions, create_sdk_mcp_server, tool
+
+@tool("add_todo", "新建一条待办", {"title": str})
+async def add_todo(args):
+    ...
+    return {"content": [{"type": "text", "text": "已创建"}]}
+
+server = create_sdk_mcp_server(name="todo", version="1.0.0", tools=[add_todo])
+options = ClaudeAgentOptions(
+    mcp_servers={"todo": server},
+    tools=[],                                  # 去掉所有内置工具
+    allowed_tools=["mcp__todo__add_todo"],     # 自动批准（不是"只允许"！）
+)`},
+
+{cat:"agent", title:"Agent 的三种记忆", kw:"memory 记忆 短期 长期 摘要 上下文工程",
+ desc:"模型本身没有记忆，记忆全靠你的代码在每次请求前塞进上下文。详见 31 章。",
+ code:`工作记忆  一次提问内的 messages（含工具调用）   → 循环里的局部变量
+短期记忆  某个会话的对话历史                    → SQLite messages 表，按 session_id
+长期记忆  跨会话的事实（名字、偏好、目标）        → facts 表 + remember/recall 工具
+太长了？  旧对话压缩成摘要                      → summaries 表 + 书签 upto_id`,
+ tip:"一次提问之内只追加、别修改历史；要裁剪历史，就在两次提问之间做。"},
 ];
+const DATA = ALL_DATA.filter(d => !HIDDEN_CATS.has(d.cat));
 
 /* ── 渲染 ─────────────────────────────── */
 const nav = document.getElementById("nav");

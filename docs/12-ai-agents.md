@@ -1,4 +1,4 @@
-# 12 · AI Agent 开发：Agent / MCP / Skill / LangChain / LangGraph
+# 12 · AI Agent 开发：Agent / MCP / Skill / LangChain / LangGraph / 官方 Agent SDK
 
 > 本章目标：建立 AI Agent 开发的完整概念地图，看懂并能写出基础的 Agent 代码。
 > 本章为**纯教学章节**（不含配套 demo 项目），代码示例可自行创建文件练习。
@@ -17,7 +17,8 @@
 4. 理解 **Skill**（技能）是什么、怎么组织
 5. 会用 **LangChain** 做基础的 LLM 应用编排
 6. 会用 **LangGraph** 构建有状态的 Agent 工作流
-7. 知道**什么场景选什么工具**（直接 API / LangChain / LangGraph）
+7. 会用**官方 Agent SDK**（OpenAI Agents SDK / Claude Agent SDK）写出第一个 Agent，并知道去哪查官方教程
+8. 知道**什么场景选什么工具**（直接 API / LangChain / LangGraph / 官方 SDK）
 
 ---
 
@@ -29,7 +30,7 @@
 
 ```bash
 pip install anthropic
-export ANTHROPIC_API_KEY="sk-ant-..."   # 你的 API key
+export ANTHROPIC_API_KEY="sk-ant-..."   # 你的 API key（在 platform.claude.com 的控制台创建）
 ```
 
 ```python
@@ -38,7 +39,7 @@ import anthropic
 client = anthropic.Anthropic()   # 自动读取环境变量里的 API key
 
 response = client.messages.create(
-    model="claude-opus-4-8",     # 模型 ID
+    model="claude-opus-5-5",     # 模型 ID
     max_tokens=16000,            # 输出长度上限
     messages=[
         {"role": "user", "content": "What is the capital of France?"}
@@ -91,7 +92,7 @@ for block in response.content:
 
 ## 2. Tool Use（工具调用）——Agent 的核心机制
 
-### 2.about1 原理
+### 2.1 原理
 
 LLM 本身**不能**执行任何代码。所谓"工具调用"实际是一个约定：
 
@@ -141,7 +142,7 @@ messages = [{"role": "user", "content": "What's the weather in Paris?"}]
 
 while True:
     response = client.messages.create(
-        model="claude-opus-4-8",
+        model="claude-opus-5-5",
         max_tokens=16000,
         tools=tools,
         messages=messages,
@@ -197,7 +198,7 @@ def get_weather(location: str) -> str:
     return f"Sunny, 22°C in {location}"    # 工具 schema 从函数签名自动生成！
 
 runner = client.beta.messages.tool_runner(
-    model="claude-opus-4-8",
+    model="claude-opus-5-5",
     max_tokens=16000,
     tools=[get_weather],
     messages=[{"role": "user", "content": "What's the weather in Paris?"}],
@@ -216,8 +217,9 @@ for message in runner:      # 自动执行工具、喂回结果，直到任务�
 想让 Agent 连接 GitHub、Slack、Notion、数据库……每家的 API 都不一样，
 每个 Agent 应用都要重复写一遍对接代码。
 
-**MCP 是一个开放协议（由 Anthropic 发起），把"工具/数据源"的接入方式标准化**——
-类似 USB：设备厂商按 USB 标准做接口，任何电脑都能即插即用。
+**MCP 是一个开放协议（2024 年底由 Anthropic 发起，2025 年 12 月捐给 Linux 基金会旗下的 Agentic AI Foundation 中立托管），
+把"工具/数据源"的接入方式标准化**——类似 USB：设备厂商按 USB 标准做接口，任何电脑都能即插即用。
+如今 Claude、ChatGPT、Gemini、VS Code、Cursor 等主流 AI 产品都支持 MCP。
 
 ```
 没有 MCP:  每个 App × 每个服务 = 都要单独写对接代码（M × N 问题）
@@ -242,7 +244,7 @@ Claude API 支持服务端直连 MCP Server——声明地址即可，连接由 
 
 ```python
 response = client.beta.messages.create(
-    model="claude-opus-4-8",
+    model="claude-opus-5-5",
     max_tokens=16000,
     betas=["mcp-client-2025-11-20"],                 # beta 功能标记
     mcp_servers=[{
@@ -264,13 +266,13 @@ response = client.beta.messages.create(
 ### 3.4 什么时候自己写 MCP Server？
 
 当你想把**自己的服务**（比如你学的 FastAPI 后端、你的 SQLite 数据）暴露给任意 Agent 使用时。
-用官方 `mcp` Python SDK 写一个 Server 大致长这样（了解即可）：
+用官方 `mcp` Python SDK（2.x 版本）写一个 Server 大致长这样（了解即可）：
 
 ```python
 # pip install "mcp[cli]"
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
-mcp = FastMCP("my-todos")             # 和 FastAPI 的写法风格很像！
+mcp = MCPServer("my-todos")           # 和 FastAPI 的写法风格很像！
 
 @mcp.tool()
 def list_todos() -> list[dict]:
@@ -278,8 +280,19 @@ def list_todos() -> list[dict]:
     ...   # 这里可以查询你的 SQLite
 
 if __name__ == "__main__":
-    mcp.run()
+    mcp.run()                          # 默认用 stdio 传输；远程部署用 mcp.run("streamable-http")
 ```
+
+::: details 旧版（mcp 1.x 的写法，2.x 已改名）
+```python
+# mcp 1.x：类名叫 FastMCP
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("my-todos")
+```
+在 mcp 2.x 里这行会报 `ModuleNotFoundError: No module named 'mcp.server.fastmcp'`。
+旧项目要么按上面改成 `MCPServer`，要么锁定旧版本 `pip install "mcp<2"`。网上大量教程仍是 1.x 写法，看到 `FastMCP` 要知道它就是 `MCPServer`。
+:::
 
 ---
 
@@ -329,7 +342,8 @@ Skill 的关键设计：**平时只有 `description` 这一行在模型的上下
 模型判断当前任务相关时，才去读取完整的 SKILL.md 和附带文件。
 这样可以挂载几十个 Skill 而不撑爆上下文窗口。
 
-> Claude API（配合代码执行容器）、Claude Code、Managed Agents 都支持 Skill。
+> Skill 最早由 Anthropic 推出，2025 年底以 **Agent Skills 开放标准**发布，现在 Claude Code、Claude API（配合代码执行容器）、
+> Managed Agents，以及 OpenAI Codex、GitHub Copilot、Cursor 等工具都能读取同一个 `SKILL.md` 格式。
 > 官方提供了 `xlsx` / `docx` / `pptx` / `pdf` 等预置 Skill（生成 Excel、Word、PPT、PDF 文件）。
 
 ---
@@ -346,7 +360,7 @@ Skill 的关键设计：**平时只有 `description` 这一行在模型的上下
 - 工具、记忆、RAG 检索等常用组件
 
 ```bash
-pip install langchain langchain-anthropic
+pip install langchain langchain-anthropic      # 2025 年 10 月起是 1.x 稳定版
 ```
 
 ### 5.2 基本调用
@@ -354,7 +368,7 @@ pip install langchain langchain-anthropic
 ```python
 from langchain_anthropic import ChatAnthropic
 
-model = ChatAnthropic(model="claude-opus-4-8")   # 读取 ANTHROPIC_API_KEY 环境变量
+model = ChatAnthropic(model="claude-opus-5-5")   # 读取 ANTHROPIC_API_KEY 环境变量
 
 response = model.invoke("What is the capital of France?")
 print(response.content)     # Paris
@@ -374,7 +388,7 @@ prompt = ChatPromptTemplate.from_messages([
     ("system", "You are a translator. Translate to {language}."),
     ("user", "{text}"),
 ])
-model = ChatAnthropic(model="claude-opus-4-8")
+model = ChatAnthropic(model="claude-opus-5-5")
 parser = StrOutputParser()          # 把模型回复解析成纯字符串
 
 chain = prompt | model | parser     # ★ 链！数据从左往右流
@@ -426,10 +440,12 @@ LangChain 的链是**单向直线**，LangGraph 的图可以**分支、循环、
 pip install langgraph langchain-anthropic
 ```
 
-### 6.2 最快的方式：预置的 ReAct Agent
+### 6.2 最快的方式：`create_agent`
+
+LangChain 1.0（2025 年 10 月）把"预置 Agent"统一成了 `create_agent`，它底层跑在 LangGraph 上：
 
 ```python
-from langgraph.prebuilt import create_react_agent
+from langchain.agents import create_agent
 from langchain_anthropic import ChatAnthropic
 from langchain_core.tools import tool
 
@@ -438,19 +454,34 @@ def get_weather(location: str) -> str:
     """Get current weather for a location."""
     return f"Sunny, 22°C in {location}"
 
-model = ChatAnthropic(model="claude-opus-4-8")
+model = ChatAnthropic(model="claude-opus-5-5")
 
 # 一行创建完整的 Agent（含工具执行 + 循环）
-agent = create_react_agent(model, tools=[get_weather])
+agent = create_agent(
+    model,
+    tools=[get_weather],
+    system_prompt="You are a helpful weather assistant.",
+)
 
 result = agent.invoke(
-    {"messages": [("user", "What's the weather in Paris?")]}
+    {"messages": [{"role": "user", "content": "What's the weather in Paris?"}]}
 )
 print(result["messages"][-1].content)
 ```
 
-`create_react_agent` 内部就是第 2.3 节那个手写循环的图版本：
-**模型节点 ⇄ 工具节点** 来回走，直到模型不再请求工具。
+`create_agent` 内部就是第 2.3 节那个手写循环的图版本：
+**模型节点 ⇄ 工具节点** 来回走，直到模型不再请求工具。它还支持 **middleware（中间件）**，
+可以在每轮调用前后插入逻辑（总结过长的历史、人工审批、敏感信息脱敏等），思路和 09 章的 FastAPI 中间件一样。
+
+::: details 旧版（LangGraph 0.x 的 `create_react_agent`，已弃用）
+```python
+from langgraph.prebuilt import create_react_agent
+
+agent = create_react_agent(model, tools=[get_weather], prompt="You are ...")
+```
+LangGraph 1.0 起它被标记为弃用，官方迁移指南：从 `langchain.agents` 导入 `create_agent`，
+并把参数 `prompt=` 改名为 `system_prompt=`。旧代码暂时还能运行，但新项目请用 `create_agent`。
+:::
 
 ### 6.3 手动构图（理解 LangGraph 的本质）
 
@@ -504,9 +535,119 @@ LangGraph 还内置了**checkpoint（状态持久化）**、**human-in-the-loop�
 
 ---
 
-## 7. 概念总结与选型
+## 7. 官方 Agent SDK：模型厂商亲自出的"Agent 框架"
 
-### 7.1 一张图记住所有概念
+### 7.1 为什么会有官方 SDK？
+
+第 2.3 节的循环你已经会写了；LangGraph 给了你"图"。但真实 Agent 还要处理一堆重复的工程问题：
+**多轮记忆存哪、工具报错怎么办、多个 Agent 怎么分工、怎么拦住不该回答的问题、怎么看清每一步干了什么**。
+2025 年起，各大模型厂商都推出了自家的官方 Agent SDK，把这些问题打包成几个固定概念：
+
+| 概念 | 解决的问题 | 对应你学过的 |
+|---|---|---|
+| **Agent** | 模型 + 指令 + 工具的组合 | 第 2.3 节循环里的那三样 |
+| **Tool** | 让 Agent 调用你的函数 | 第 2 节 Tool Use |
+| **Session / Memory** | 自动保存多轮对话 | 你手动维护的 `messages` 列表 |
+| **Handoff** | 一个 Agent 把任务转交给另一个 | 多 Agent 协作 |
+| **Guardrail** | 输入/输出的安全检查 | 06 章的 Pydantic 校验（只是校验的是"意图"） |
+| **Tracing** | 记录每一步调用了什么 | 03/09 章的日志 |
+
+### 7.2 OpenAI Agents SDK
+
+OpenAI 官方的轻量 Agent 框架（Python / TypeScript），概念少、上手快。它默认调用 OpenAI 模型，
+也能通过 LiteLLM 等适配器接其他厂商的模型。
+
+```bash
+pip install openai-agents
+export OPENAI_API_KEY="sk-..."          # 在 platform.openai.com 创建
+```
+
+```python
+from agents import Agent, Runner, function_tool
+
+@function_tool
+def get_weather(city: str) -> str:
+    """Get the current weather for a city."""      # docstring 自动变成工具描述
+    return f"Sunny, 22°C in {city}"
+
+agent = Agent(
+    name="Weather assistant",
+    instructions="You answer weather questions. Always use the tool.",
+    tools=[get_weather],
+)
+
+result = Runner.run_sync(agent, "What's the weather in Paris?")   # 循环由 Runner 驱动
+print(result.final_output)
+```
+
+对照第 2.3 节：你不再写 `while True`、不再拼 `tool_result`——`Runner` 全包了。
+`Runner.run_sync` 默认最多跑 10 轮（`max_turns=10`），自带防死循环的安全阀。
+
+**官方教程（按顺序读）**：
+
+- 文档首页与快速开始：<https://openai.github.io/openai-agents-python/>
+- Quickstart：<https://openai.github.io/openai-agents-python/quickstart/>
+- 工具 Tools：<https://openai.github.io/openai-agents-python/tools/>
+- 会话记忆 Sessions：<https://openai.github.io/openai-agents-python/sessions/>
+- 转交 Handoffs：<https://openai.github.io/openai-agents-python/handoffs/>
+- 护栏 Guardrails：<https://openai.github.io/openai-agents-python/guardrails/>
+- 追踪 Tracing：<https://openai.github.io/openai-agents-python/tracing/>
+- GitHub 示例代码：<https://github.com/openai/openai-agents-python/tree/main/examples>
+
+### 7.3 Claude Agent SDK
+
+Anthropic 把 **Claude Code 的整套 harness（循环 + 内置工具 + 权限 + 上下文管理）** 打包成了库。
+它和第 2.4 节的 Tool Runner 不是一回事：Tool Runner 只帮你跑"你自己定义的工具"；
+Agent SDK 自带读写文件、执行命令、搜索代码、上网等内置工具，适合做"能动手干活"的 Agent。
+
+```bash
+pip install claude-agent-sdk      # 底层会调用 Claude Code，首次使用按官方文档完成登录/API key 配置
+```
+
+```python
+import asyncio
+from claude_agent_sdk import query, ClaudeAgentOptions, ResultMessage
+
+async def main():
+    options = ClaudeAgentOptions(
+        system_prompt="You are a careful code reviewer.",
+        tools=["Read", "Grep", "Glob"],             # 只给只读工具：模型根本看不到写文件、跑命令的工具
+        allowed_tools=["Read", "Grep", "Glob"],     # 这几个工具调用时自动批准，不弹确认
+        max_turns=10,
+    )
+    async for message in query(prompt="Summarize what demo/app/main.py does.", options=options):
+        if isinstance(message, ResultMessage) and message.subtype == "success":
+            print(message.result)
+
+asyncio.run(main())
+```
+
+> **易错点**：`allowed_tools` 的意思是"这些工具**自动批准**"，**不是**"只允许用这些工具"。
+> 想限制 Agent 能用哪些工具，要用 `tools`（只列出的才可用）或 `disallowed_tools`（禁用某些）。
+
+**官方教程**：
+
+- 概览：<https://code.claude.com/docs/en/agent-sdk/overview>
+- Python 参考：<https://code.claude.com/docs/en/agent-sdk/python>
+- 自定义工具：<https://code.claude.com/docs/en/agent-sdk/custom-tools>
+- 权限控制：<https://code.claude.com/docs/en/agent-sdk/permissions>
+- 不想自己托管？Anthropic 托管的 **Claude Managed Agents**（Beta）：<https://platform.claude.com/docs/en/managed-agents/overview>
+
+### 7.4 其他值得知道的官方 SDK
+
+| SDK | 厂商 | 一句话 | 官方教程 |
+|---|---|---|---|
+| **Google ADK**（Agent Development Kit）| Google | 多 Agent 编排，自带 `adk web` 调试界面，Python/TS/Go/Java | <https://adk.dev/get-started/python/> |
+| **Microsoft Agent Framework** | 微软 | AutoGen 与 Semantic Kernel 的合并后继者，.NET / Python | <https://learn.microsoft.com/agent-framework/> |
+
+> **要点**：官方 SDK 之间的概念高度相似（Agent / Tool / Session / Handoff / Guardrail / Tracing）。
+> **学透一个，其他的看文档一小时就能上手。** 本书 [32 章](32-agent-with-sdk.md) 会用 OpenAI Agents SDK 做一个完整项目。
+
+---
+
+## 8. 概念总结与选型
+
+### 8.1 一张图记住所有概念
 
 ```
                         ┌──────── Agent 应用 ────────┐
@@ -515,25 +656,28 @@ LangGraph 还内置了**checkpoint（状态持久化）**、**human-in-the-loop�
    "怎么做"              │  (思考)   (编排)    (动手)   │             "连什么"
                         └────────────────────────────┘
                                      ▲
-                         编排层的三种实现方式：
+                         编排层的四种实现方式：
                          ① 手写循环（直接用 anthropic SDK）
                          ② LangChain（链式，适合固定流程）
                          ③ LangGraph（状态图，适合复杂 Agent）
+                         ④ 官方 Agent SDK（OpenAI / Claude / Google，开箱即用）
 ```
 
-### 7.2 选型建议
+### 8.2 选型建议
 
 | 场景 | 推荐 | 理由 |
 |---|---|---|
 | 学习原理 / 简单应用 | **直接用官方 SDK** | 无额外抽象，出问题好排查，本章 2.3 的循环就够用 |
 | 固定流程的 LLM 管道（翻译→摘要→存库） | **LangChain（LCEL）** | 管道语法简洁，组件丰富 |
 | 复杂 Agent（循环、分支、人工审批、多 Agent） | **LangGraph** | 状态图天然表达这些结构，自带持久化 |
+| 想快速做出带记忆、多 Agent、护栏的产品级 Agent | **官方 Agent SDK** | 概念少、厂商维护、自带 Tracing |
+| 要一个能读写文件、跑命令的"干活型" Agent | **Claude Agent SDK** | 直接复用 Claude Code 的整套工具和权限系统 |
 | 想让 Agent 用第三方服务（GitHub/Slack…） | **MCP** | 不用自己写对接，用现成 Server |
 | 让 Agent 掌握你的领域规范 | **Skill** | 按需加载知识，不占常驻上下文 |
 
-> **给初学者的路线**：先把 2.3 的手写循环完全弄懂（这是内功），
-> 再学 LangGraph 的 `create_react_agent`（这是现代工程实践），
-> LangChain 的 LCEL 顺手学即可，MCP 和 Skill 在需要时查文档。
+> **给初学者的路线**：先把 2.3 的手写循环完全弄懂（这是内功，31 章会用它做一个带记忆的完整项目），
+> 再挑一个官方 SDK 深入（32 章用 OpenAI Agents SDK 做完整项目），
+> LangChain / LangGraph 在需要复杂编排时再学，MCP 和 Skill 在需要时查文档。
 
 ---
 
@@ -546,7 +690,9 @@ LangGraph 还内置了**checkpoint（状态持久化）**、**human-in-the-loop�
 | `tool_use_id` 相关 400 错误 | tool_result 没有对应模型发出的 tool_use id | 每个 tool_use 块都必须有一个 id 匹配的 tool_result |
 | Agent 死循环、烧 token | 循环没有退出条件 | 检查 `stop_reason`；给循环加最大轮数限制 |
 | 并行工具调用后报错 | 多个 tool_result 拆到了多条消息里 | 所有 tool_result 必须放在**同一条** user 消息里 |
-| LangChain 导入报错 | 包拆分了，路径不对 | 模型类在 `langchain_anthropic`，模板在 `langchain_core.prompts` |
+| LangChain 导入报错 | 包拆分了，路径不对 | 模型类在 `langchain_anthropic`，模板在 `langchain_core.prompts`，`create_agent` 在 `langchain.agents` |
+| `No module named 'mcp.server.fastmcp'` | 装的是 mcp 2.x，旧教程是 1.x 写法 | 改用 `from mcp.server.mcpserver import MCPServer`，或 `pip install "mcp<2"` |
+| `create_react_agent` 弹出弃用警告 | LangGraph 1.0 已弃用它 | 改用 `from langchain.agents import create_agent`，`prompt=` 改为 `system_prompt=` |
 | LangGraph 节点不更新状态 | 节点函数忘了 return 字典 | 节点必须返回 `{"字段": 新值}` 形式的更新 |
 
 ---
@@ -556,7 +702,7 @@ LangGraph 还内置了**checkpoint（状态持久化）**、**human-in-the-loop�
 1. 用官方 SDK 手写一个带 `calculator(expression: str)` 工具的 Agent 循环，
    让模型回答 "What is 123 * 456 + 789?"（工具内部用 Python `eval` 计算——仅练习用）。
 2. 用 LCEL 写一条链：输入中文 → 翻译成英文 → 再统计单词数（提示：两个 prompt + 自定义函数节点）。
-3. 用 `create_react_agent` 复现练习 1，对比两种写法的代码量。
+3. 用 `create_agent` 复现练习 1，再用 OpenAI Agents SDK 复现一次，对比三种写法的代码量。
 4. （思考题）你的 Todo API（demo 项目）如果要暴露给 Agent 使用，
    是该写成 Tool、MCP Server 还是 Skill？为什么？
    <details><summary>参考思路</summary>
@@ -567,10 +713,19 @@ LangGraph 还内置了**checkpoint（状态持久化）**、**human-in-the-loop�
 
 ## 延伸资源
 
-- Anthropic Agent 设计指南：<https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview>
+- Anthropic 工具调用指南：<https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview>
+- Anthropic《Building effective agents》：<https://www.anthropic.com/engineering/building-effective-agents>
 - MCP 官方文档：<https://modelcontextprotocol.io/>
-- LangChain 文档：<https://python.langchain.com/>
-- LangGraph 文档：<https://langchain-ai.github.io/langgraph/>
+- Agent Skills 标准：<https://agentskills.io/>
+- LangChain / LangGraph 文档（2025 年起合并到同一站点）：<https://docs.langchain.com/>
+- OpenAI Agents SDK：<https://openai.github.io/openai-agents-python/>
+- Claude Agent SDK：<https://code.claude.com/docs/en/agent-sdk/overview>
+- Google ADK：<https://adk.dev/>
+
+::: details 旧版链接（已迁移）
+- LangChain 文档：<https://python.langchain.com/>（现跳转到 docs.langchain.com）
+- LangGraph 文档：<https://langchain-ai.github.io/langgraph/>（现跳转到 docs.langchain.com）
+:::
 
 > 🎉 学完本章，你已经具备了「后端 API + AI Agent」的完整知识地图——
 > 这两者结合（比如给你的 FastAPI 应用加上 AI 能力）正是当下最有价值的全栈技能之一。

@@ -99,7 +99,7 @@ journalctl -u todo-api -f          # 实时看日志
 
 ```dockerfile
 # 基础镜像：官方精简版 Python
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 # 容器内的工作目录
 WORKDIR /code
@@ -111,12 +111,30 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 再复制应用代码
 COPY app/ ./app/
 
+# demo 的 main.py 用的是 `from config import ...` 这种顶层导入（不是包结构），
+# 所以和本地一样，要在 app/ 目录里启动
+WORKDIR /code/app
+
 # 声明服务端口
 EXPOSE 8000
 
 # 启动命令（注意：容器里必须监听 0.0.0.0）
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+::: details 旧版（有 bug：容器启动即崩溃）
+```dockerfile
+FROM python:3.12-slim
+WORKDIR /code
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app/ ./app/
+EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
+问题：`app.main:app` 是**包结构**（20 章）的启动方式，而 demo 的 `main.py` 写的是
+`from config import settings`，在 `/code` 目录下启动会报 `ModuleNotFoundError: No module named 'config'`。
+:::
 
 再加一个 `.dockerignore`（同 .gitignore 的思路，别把垃圾打进镜像）：
 
@@ -149,8 +167,15 @@ docker run -d -p 8000:8000 todo-api        # -d 后台运行
 docker run -p 8000:8000 --env-file .env todo-api   # 注入配置（第 08 章）
 ```
 
-> **注意**：容器里写的 SQLite 文件在容器删除时会一起消失。
-> 数据要持久化需要挂载卷：`docker run -v $(pwd)/data:/code/data ...`——知道有这回事即可，用到再查。
+> **注意**：容器里写的 SQLite 文件在容器删除时会一起消失。数据要持久化需要挂载**卷（volume）**，
+> 并让数据库文件落在卷里。demo 的数据库文件名可以用 `DB_FILENAME` 配置（08 章），正好派上用场：
+>
+> ```bash
+> # 创建一个名为 todo-data 的卷，挂到容器的 /code/data；数据库放进卷里
+> docker run -p 8000:8000 -v todo-data:/code/data -e DB_FILENAME=data/todos.db todo-api
+> ```
+>
+> 删掉容器再启动一个新的，数据还在。多个服务（API + 数据库）一起编排用 **Docker Compose**，见 [28 章](28-poetry-and-docker.md)。
 
 ---
 
@@ -210,5 +235,5 @@ uvicorn（你的 FastAPI 应用）   ← 只监听本机，不直接暴露给公
 3. 停掉容器再启动一个新容器，观察数据是否还在——理解"容器是一次性的"。
 4. 对照第 5 节清单，逐项检查 demo 目前的状态，把不满足的项修掉。
 
-> 下一章：[20 · 后端代码组织](20-backend-engineering.md)——工程化落地的收官。
-> 之后是进阶选修 [12 · AI Agent](12-ai-agents.md)、13 章起的前端篇，以及 21 章起的音频项目实践。
+> 下一章：[20 · 后端代码组织](20-backend-engineering.md)，然后是 [27 · 用户登录与身份认证](27-user-authentication.md)——工程化落地的收官。
+> 之后是进阶选修 [12 · AI Agent](12-ai-agents.md)、13 章起的前端篇，以及 31 章起的项目实践：从 0 写 Agent。

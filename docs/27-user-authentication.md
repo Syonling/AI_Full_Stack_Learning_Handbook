@@ -133,21 +133,36 @@
 就说明原始密码是同一个——整个过程**从未把明文密码解出来过**：
 
 ```python
+# pip install "pwdlib[argon2]"
+from pwdlib import PasswordHash
+
+password_hash = PasswordHash.recommended()     # 当前推荐算法：Argon2
+
+hashed = password_hash.hash("my-password")
+print(hashed)   # $argon2id$v=19$m=65536,t=3,p=4$...（每次运行结果都不同！）
+
+password_hash.verify("my-password", hashed)    # True  —— 验证时重新哈希对比，不解密
+password_hash.verify("wrong-guess", hashed)    # False
+```
+
+> **要点**：Argon2 每次哈希会自动加不同的**盐（salt）**，所以同一个密码两次哈希结果不同——
+> 这是刻意设计，能防住"彩虹表"这类批量破解手段。你不需要自己管理盐，`pwdlib` 全自动处理。
+> Argon2 是 2015 年密码哈希竞赛的冠军，也是 FastAPI 官方教程当前的推荐。
+> 千万别用 `md5`/`sha256` 直接哈希密码——那是给**文件**校验完整性用的，**不设计用来存密码**（太快，容易被暴力破解）。
+
+::: details 旧版（passlib + bcrypt，2025 年前的教程普遍这样写）
+```python
 # pip install "passlib[bcrypt]"
 from passlib.context import CryptContext
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
 hashed = pwd_context.hash("my-password")
-print(hashed)   # $2b$12$EixZaYVK1fsbw1ZfbX3OXe...（每次运行结果都不同！）
-
-pwd_context.verify("my-password", hashed)      # True  —— 验证时重新哈希对比，不解密
-pwd_context.verify("wrong-guess", hashed)      # False
+pwd_context.verify("my-password", hashed)
 ```
-
-> **要点**：`bcrypt` 每次哈希会自动加不同的**盐（salt）**，所以同一个密码两次哈希结果不同——
-> 这是刻意设计，能防住"彩虹表"这类批量破解手段。你不需要自己管理盐，`passlib` 全自动处理。
-> 千万别用 `md5`/`sha256` 直接哈希密码——那是给**文件**校验完整性用的，**不设计用来存密码**（太快，容易被暴力破解）。
+为什么换掉：`passlib` 已多年没有维护，和新版 `bcrypt`（4.1 起）搭配会出现 `AttributeError: module 'bcrypt' has no attribute '__about__'`
+等兼容问题；FastAPI 官方教程已改用 `pwdlib`。bcrypt 算法本身仍然安全，老项目里已有的 bcrypt 哈希可以继续验证
+（`pwdlib` 也支持：`pip install "pwdlib[argon2,bcrypt]"`）。
+:::
 
 ---
 
@@ -167,8 +182,8 @@ CREATE TABLE IF NOT EXISTS users (
 先 `SELECT` 查一遍"这个用户名是否已存在"再决定要不要插入更省心，也更安全
 （两步之间可能有另一个请求插了同一个用户名进来，留下一个时间窗口的漏洞）。
 
-插入重复用户名时，SQLite 会抛 `IntegrityError`——这正是 23 章处理
-"素材被引用无法删除"时用过的同一个异常类型，这里复用来处理"用户名已占用"。
+插入重复用户名时，SQLite 会抛 `sqlite3.IntegrityError`——05 章常见错误表里 `NOT NULL constraint failed`
+也是这个异常类型（所有"违反约束"的错误都归它管），这里用来处理"用户名已占用"。
 
 ---
 
@@ -190,19 +205,17 @@ class UserOut(BaseModel):
 ```python
 # routers/auth.py
 import sqlite3
-
 from fastapi import APIRouter, Depends, HTTPException, status
-from passlib.context import CryptContext
-
+from pwdlib import PasswordHash
 from app.db.database import get_db
 from app.schemas.user import UserCreate, UserOut
 
 router = APIRouter(tags=["auth"])
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+password_hash = PasswordHash.recommended()
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register(user: UserCreate, db: sqlite3.Connection = Depends(get_db)):
-    hashed = pwd_context.hash(user.password)
+    hashed = password_hash.hash(user.password)
     try:
         cursor = db.execute(
             "INSERT INTO users (username, password_hash) VALUES (?, ?)",
@@ -239,19 +252,33 @@ eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbGljZSIsImV4cCI6MTc4ODk5OTk5OX0.4f8a2b...
 真实项目该怎么管理密钥，代码下面马上说清楚：
 
 ```python
-# pip install "python-jose[cryptography]"
-from datetime import datetime, timedelta
-from jose import jwt
+# pip install pyjwt
+from datetime import datetime, timedelta, timezone
+import jwt                      # 包名叫 pyjwt，导入名叫 jwt
 
 SECRET_KEY = "just-a-placeholder-for-this-demo"     # ← 只是举例用的假值，见下方"要点"
 ALGORITHM = "HS256"
 
 token = jwt.encode(
-    {"sub": "alice", "exp": datetime.utcnow() + timedelta(hours=2)},   # sub=谁, exp=何时过期
+    {"sub": "alice", "exp": datetime.now(timezone.utc) + timedelta(hours=2)},   # sub=谁, exp=何时过期
     SECRET_KEY, algorithm=ALGORITHM,
 )
-payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])   # 密钥不对会抛 JWTError
+payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])   # 密钥不对/过期会抛 InvalidTokenError
 ```
+
+::: details 旧版（python-jose + datetime.utcnow()）
+```python
+# pip install "python-jose[cryptography]"
+from datetime import datetime, timedelta
+from jose import jwt, JWTError
+
+token = jwt.encode({"sub": "alice", "exp": datetime.utcnow() + timedelta(hours=2)},
+                   SECRET_KEY, algorithm="HS256")
+```
+为什么换掉：`python-jose` 最后一次发版停在 2021 年，并有公开的安全问题，FastAPI 官方教程已改回 `PyJWT`；
+`datetime.utcnow()` 从 Python 3.12 起被标记为弃用（它返回"不带时区"的时间，容易和本地时间混淆），
+应改用 `datetime.now(timezone.utc)`。两个库的 `encode`/`decode` 用法几乎一样，迁移只需改导入和异常名。
+:::
 
 > **要点**：`SECRET_KEY` 泄露 = 任何人都能伪造任意用户的令牌——它是全系统最高级别的秘密，
 > **必须走 08 章的 `.env` 管理**，绝不写死在代码里、绝不进 Git。真实项目里，你**只运行一次**下面这条命令：
@@ -273,11 +300,9 @@ payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])   # 密钥不对
 
 ```python
 # routers/auth.py（续）
-from datetime import datetime, timedelta
-
+from datetime import datetime, timedelta, timezone
+import jwt
 from fastapi.security import OAuth2PasswordRequestForm
-from jose import jwt
-
 from app.core.config import settings   # settings.secret_key（第 6 节讲过的密钥管理方式）
 
 @router.post("/login")
@@ -285,14 +310,14 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: sqlite3.Connection = 
     row = db.execute("SELECT * FROM users WHERE username = ?", (form.username,)).fetchone()
 
     # 用户不存在 或 密码不对，返回同一句话——不要告诉攻击者"用户名对了，密码错了"
-    if row is None or not pwd_context.verify(form.password, row["password_hash"]):
+    if row is None or not password_hash.verify(form.password, row["password_hash"]):
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED, "用户名或密码错误",
             headers={"WWW-Authenticate": "Bearer"},   # 401 的标准约定头
         )
 
     token = jwt.encode(
-        {"sub": row["username"], "exp": datetime.utcnow() + timedelta(hours=2)},
+        {"sub": row["username"], "exp": datetime.now(timezone.utc) + timedelta(hours=2)},
         settings.secret_key, algorithm="HS256",
     )
     return {"access_token": token, "token_type": "bearer"}
@@ -300,9 +325,9 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: sqlite3.Connection = 
 
 **`OAuth2PasswordRequestForm` 是一个坑点，务必注意**：它要求请求体是
 `application/x-www-form-urlencoded`（表单格式），**不是 JSON**——这是 OAuth2 规范的约定写法。
-需要 `pip install python-multipart`（23 章装过它，这里是第二个用武之地）。
+需要 `pip install python-multipart`（06 章文件上传那节装过它；装了 `fastapi[standard]` 的话已自带）。
 
-> **要点**：`raise HTTPException(...)` 而不是 `return`，09 章讲过的规则在这里同样适用。
+> **要点**：`raise HTTPException(...)` 而不是 `return`，06 章讲过的规则在这里同样适用。
 > "用户名或密码错误"这句**故意含糊**——分开报"用户名不存在" / "密码错误"会泄露"哪些用户名已注册"，
 > 是一种叫**用户名枚举（enumeration）**的信息泄露，安全领域的标准忌讳。
 
@@ -315,9 +340,9 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: sqlite3.Connection = 
 import sqlite3
 
 from fastapi import Depends, HTTPException, status
+import jwt
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
-
+from jwt.exceptions import InvalidTokenError
 from app.core.config import settings
 from app.db.database import get_db
 
@@ -336,7 +361,7 @@ def get_current_user(
         username = payload.get("sub")
         if username is None:
             raise unauthorized
-    except JWTError:                      # 令牌过期/被篡改/格式不对，统一归为"无法验证"
+    except InvalidTokenError:             # 令牌过期/被篡改/格式不对，统一归为"无法验证"
         raise unauthorized
 
     row = db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
@@ -430,9 +455,10 @@ async function getTodos() {
 | `Form data requires "python-multipart"` | 依赖没装 | `pip install python-multipart` |
 | 重启服务后所有令牌都失效 | `SECRET_KEY` 每次启动随机生成 | 固定写进 `.env`，不要在代码里 `secrets.token_hex()` 现生成 |
 | `/docs` 里 Authorize 按钮点了没用 | `tokenUrl` 和实际登录路径不一致 | `OAuth2PasswordBearer(tokenUrl="login")` 要对上真实路由路径 |
-| 密码验证总是失败 | 哈希和验证用的不是同一个 `pwd_context` 配置 | 确保 hash/verify 用同一份 `CryptContext` 定义 |
-| bcrypt 安装报错 | 系统缺编译工具 | 用 `passlib[bcrypt]` 而不是裸 `passlib`，会带上预编译依赖 |
-| 401 但令牌看起来没过期 | 服务器和令牌里的时间不是同一时区 | 统一用 `datetime.utcnow()`，别混用本地时间 |
+| 密码验证总是失败 | 哈希和验证用的不是同一份配置 | 全项目共用一个 `PasswordHash.recommended()` 实例 |
+| `ModuleNotFoundError: No module named 'argon2'` | 装成了裸 `pwdlib` | `pip install "pwdlib[argon2]"`（zsh 下引号不能省） |
+| 照旧教程写 passlib 报 `bcrypt has no attribute '__about__'` | passlib 不兼容新版 bcrypt | 改用本章的 pwdlib 写法 |
+| 401 但令牌看起来没过期 | 服务器和令牌里的时间不是同一时区 | 统一用 `datetime.now(timezone.utc)`，别混用本地时间 |
 | 用户名重复没报错反而 500 | 忘了 catch `IntegrityError` | 参照第 5 节，`try/except sqlite3.IntegrityError` |
 
 ---
@@ -444,6 +470,6 @@ async function getTodos() {
 3. 完成 `get_current_user` 依赖，挑一个你 demo 里的接口加上保护，
    验收：不带令牌返回 401，带对的令牌能访问，带篡改过的令牌也返回 401。
 4. 前端实现登录表单 + token 存取，验证受保护接口在未登录时会被拒绝、登录后才能调通。
-5. **（综合挑战，衔接 21~25 章）**：如果你想让音频工作台变成"只有登录后才能上传/合成/编排"的私人空间，
-   把本章的 `get_current_user` 依赖加到 23、24、25 章的路由上——顺手给 `audios` 和 `clips` 表加一个
-   `owner` 字段，让每个用户只能看到自己的素材和时间轴。这是本书全部知识第一次真正拼成"一个产品"。
+5. **（综合挑战）**：把 demo 的 Todo API 改造成"每人只看自己的待办"：给 `todos` 表加一个 `owner` 字段，
+   五个 CRUD 路由全部加上 `get_current_user` 依赖，查询和修改都带上 `WHERE owner = ?`。
+   做完后再回看 [32 章](32-agent-with-sdk.md)：如果 Agent 要替用户操作待办，它该拿谁的令牌？

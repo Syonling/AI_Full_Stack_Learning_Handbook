@@ -20,34 +20,38 @@ hero:
 features:
   - icon: 📖
     title: 系统学习
-    details: 25 章深度教程：后端 → 工程化 → 前端 → AI Agent → 音频项目实践。每章包含学习目标、完整代码示例、常见错误排查表和小练习。
+    details: 28 章深度教程：后端 → 工程化 → 前端 → AI Agent → 从 0 写 Agent 项目实践，外加 2026 技术新动向。每章包含学习目标、完整代码示例、常见错误排查表和小练习。
     link: /01-python-backend-basics
     linkText: 从第 01 章开始
   - icon: 🔍
     title: 日常速查
-    details: 210+ 条速查卡片，覆盖 Python / FastAPI / SQLite / Git / 前端三件套 / 音频开发 / AI Agent，支持中英文关键词搜索、代码一键复制。
+    details: 200+ 条速查卡片，覆盖 Python / FastAPI / SQLite / Git / 前端三件套 / 工具链 / AI Agent，支持中英文关键词搜索、代码一键复制。
     link: /handbook.html
     linkText: 打开 Code Search
     target: _blank
   - icon: 🛠
     title: 动手实践
-    details: 可运行的 Todo 全栈 demo（前后端齐备、带生产四件套），加上 21~25 章从零带做的音频工作台毕业项目。
-    link: /07-fastapi-sqlite-crud
-    linkText: 查看整合实战
+    details: 可运行的 Todo 全栈 demo（前后端齐备、带生产四件套），加上 31~32 章：从 0 手写带记忆的 Agent、用官方 SDK 做能操作 Todo API 的 Agent。
+    link: /31-agent-from-scratch
+    linkText: 查看项目实践
 ---
 
 ## 推荐学习路线
 
 ```
-基础工具         后端主线                        工程化落地
-─────────       ─────────────────────────      ─────────────────
-01 Python  ──▶  04 FastAPI 入门                08 配置与环境变量
-02 Git          05 SQLite 基础          ──▶    09 FastAPI 工程化
-03 日志与调试    06 FastAPI 进阶                10 测试与结构
-                07 整合实战（跑 demo！）        11 部署入门
-                                                    │
-                                                    ▼
-                                          12 AI Agent 开发（进阶选修）
+基础工具              后端主线                        工程化落地
+─────────            ─────────────────────────      ─────────────────
+01 Python      ──▶   04 FastAPI 入门                08 配置与环境变量
+02 Git               05 SQLite 基础          ──▶    09 FastAPI 工程化
+03 日志与调试         06 FastAPI 进阶                10 测试与结构
+28 Poetry/Docker     07 整合实战（跑 demo！）        11 部署入门
+29 AI 编程助手                                       20 代码组织 · 27 登录认证
+30 VS Code 插件                                          │
+                                                         ▼
+                              12 AI Agent 开发（进阶选修）· 33 2026 新动向
+                                                         │
+                                                         ▼
+                              项目实践：31 手写带记忆的 Agent → 32 用官方 SDK 写 Agent
 ```
 
 | 顺序 | 章节 | 内容 | 预计时间 |
@@ -63,7 +67,7 @@ features:
 | 09 | [FastAPI 工程化](/09-fastapi-engineering) | 请求日志中间件、全局异常兜底、lifespan、后台任务 | 3~4 小时 |
 | 10 | [测试与结构](/10-testing-and-structure) | curl、pytest、项目结构、进阶路线 | 2~3 小时 |
 | 11 | [部署入门](/11-deployment) | 生产运行、进程守护、Docker、上线检查清单 | 3~4 小时 |
-| 12 | [AI Agent 开发](/12-ai-agents) | Agent 原理、Tool Use、MCP、Skill、LangChain、LangGraph | 4~6 小时 |
+| 12 | [AI Agent 开发](/12-ai-agents) | Agent 原理、Tool Use、MCP、Skill、LangChain、LangGraph、官方 Agent SDK | 4~6 小时 |
 | 13 | [HTML 基础](/13-html-basics) | 文档骨架、常用标签、语义化、表单 | 2~3 小时 |
 | 14 | [CSS 基础](/14-css-basics) | 选择器、盒模型、Flex/Grid、响应式 | 3~4 小时 |
 | 15 | [JavaScript 基础](/15-javascript-basics) | 变量函数、数组对象、DOM、事件（Python 对照讲解） | 3~4 小时 |
@@ -73,15 +77,18 @@ features:
 | 19 | [设计美学：Apple 风格](/19-apple-design) | HIG 三原则、8pt 留白、字阶、毛玻璃、Apple 风换肤实战 | 3~4 小时 |
 | 20 | [后端代码组织](/20-backend-engineering) | 分层思想、包结构、循环导入、service 层拆分时机（属「工程化落地」组，学完 10 章即可读） | 3~4 小时 |
 | 27 | [用户登录与身份认证](/27-user-authentication) | 密码哈希、JWT、注册/登录接口、保护路由、前端令牌配合（属「工程化落地」组，排在 20 章之后）| 4~5 小时 |
-| 21 | [音频应用总览与选型](/21-audio-overview) | 音频零基础速成、架构设计、外键与 JOIN、选型总表 🎧 | 2~3 小时 |
-| 22 | [音频播放与播放器](/22-audio-playback) | audio 标签、Range 请求、自动播放策略、自定义播放器、波形 | 3~4 小时 |
-| 23 | [素材入库：上传与录音](/23-audio-upload-recording) | FormData 上传、uuid 安全命名、mutagen、MediaRecorder 录音 | 4~5 小时 |
-| 24 | [AI 语音合成](/24-ai-voice-synthesis) | 适配器模式、edge-tts 免费替身、AI API 插槽、202+轮询 | 3~4 小时 |
-| 25 | [时间轴编辑器](/25-audio-timeline) | 像素⇄秒坐标系、Pointer 拖拽、保存加载、串播调度器 🎓 毕业项目 | 6~8 小时 |
+| 28 | [Poetry 与 Docker 入门](/28-poetry-and-docker) | 依赖管理（Poetry / uv）、Docker 镜像与容器、Docker Compose（属「基础工具」组，学完 07 章再读效果最好） | 3~4 小时 |
+| 29 | [AI 编程助手与 Harness](/29-ai-coding-harness) | Harness 是什么、Claude Code 等工具、AGENTS.md、Hooks、安全底线（属「基础工具」组） | 2~3 小时 |
+| 30 | [VS Code 插件推荐](/30-vscode-extensions) | 必装插件、SQLite/接口测试插件、代码架构可视化插件（属「基础工具」组） | 1~2 小时 |
+| 33 | [2026 技术新动向](/33-whats-new-2026) | AI / 后端 / 全栈的新概念与新版本，标注成熟度（属「进阶选修」组） | 1~2 小时 |
+| 31 | [项目实践①：手写带记忆的 Agent](/31-agent-from-scratch) | 不用框架：SQLite 短期/长期记忆、记忆工具、摘要压缩、离线测试 🎓 | 4~6 小时 |
+| 32 | [项目实践②：用官方 SDK 写 Agent](/32-agent-with-sdk) | OpenAI Agents SDK：工具、Session、护栏、转交、人工确认、FastAPI 接口；Claude Agent SDK 对照 🎓 | 4~6 小时 |
 | 26 | [终端命令速查与实战](/26-terminal-cheatsheet) | 附录：文件/进程/端口/管道组合拳、sqlite3 进阶（备份/导出）、危险命令清单 | 按需查阅 |
 
 > 🎨 **前端章节（13~17）无需按总编号顺序等待**——HTML/CSS 没有任何前置依赖，可与后端章节并行学习；
 > 16 章需要后端 demo 能跑起来（07 章），17 章需要先完成 16 章。
+>
+> 📐 文件编号是**永久 ID**（只增不改），后加入的章节按内容归入对应分组，表格里标注了建议阅读位置。
 
 ::: tip 学习方法建议
 **每章边读边敲代码**（不要复制粘贴）；从 02 章开始每章练习完成后 `git commit` 一次；
@@ -92,12 +99,12 @@ features:
 
 | 场景 | 用什么 | 怎么用 |
 |---|---|---|
-| 📖 **系统学习** | 左侧目录全部 25 章教程 | 按侧边栏顺序阅读，每章末尾有小练习 |
+| 📖 **系统学习** | 左侧目录全部 28 章教程 | 按侧边栏顺序阅读，每章末尾有小练习 |
 | 🔍 **日常速查** | 顶部导航 **Code Search** | 搜索中英文关键词，代码一键复制 |
 | 🛠 **动手实践** | 仓库中的 `demo/` 目录 | 按 demo/README.md 的步骤跑起来，边学边改 |
 
 ## 学完之后
 
 学完本系列，你将具备独立完成一个「前端 + FastAPI 后端 + SQLite 数据库」全栈应用，
-并把它用 Git 管理、用 Docker 部署上线的完整能力——再加上第 12 章的 AI Agent 知识地图，
+并把它用 Git 管理、用 Docker 部署上线的完整能力——再加上 12 章的 AI Agent 知识地图和 31~32 章亲手写出的两个 Agent，
 「后端 API + AI 能力」正是当下最有价值的全栈技能组合之一 🎉

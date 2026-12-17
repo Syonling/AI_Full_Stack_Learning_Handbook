@@ -164,7 +164,7 @@ def create_user(email: str, background_tasks: BackgroundTasks):
 用户在几毫秒内拿到响应；`send_welcome_email` 在**响应发出之后**才执行。
 
 > **要点**：BackgroundTasks 适合"顺手做的小事"。任务失败会丢（进程重启就没了）——
-> 需要保证必达的任务（支付回调、重要通知）要用专业任务队列（Celery / arq），现阶段知道边界即可。
+> 需要保证必达的任务（支付回调、重要通知）要用专业任务队列（Celery / arq / Dramatiq 等），现阶段知道边界即可。
 
 ---
 

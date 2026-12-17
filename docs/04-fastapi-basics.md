@@ -42,9 +42,11 @@ FastAPI 是一个 Python Web 框架，用来编写 **HTTP API**（前端页面�
 ## 2. 安装与启动
 
 ```bash
-# 激活虚拟环境后安装（uvicorn 是运行 FastAPI 的服务器）
-pip install fastapi uvicorn
+# 激活虚拟环境后安装（[standard] 会顺带装好 uvicorn 服务器和 fastapi 命令行工具）
+pip install "fastapi[standard]"
 ```
+
+> 引号不能省：zsh 会把方括号当成通配符，不加引号会报 `no matches found`。
 
 最小可运行的 FastAPI 应用，保存为 `main.py`：
 
@@ -58,7 +60,14 @@ def read_root():
     return {"message": "Hello, FastAPI!"}    # 字典会自动转成 JSON
 ```
 
-启动服务器：
+启动服务器（FastAPI 官方现在推荐用自带的 `fastapi` 命令）：
+
+```bash
+# 开发模式：自动重启（改代码立即生效）+ 只监听本机
+fastapi dev main.py
+```
+
+`fastapi dev` 底层就是 uvicorn。本书后面的 demo 和各章仍会用等价的 uvicorn 写法，两种都要认识：
 
 ```bash
 # main 是文件名（main.py），app 是代码里的变量名
@@ -66,12 +75,20 @@ def read_root():
 uvicorn main:app --reload
 ```
 
+::: details 旧版（2024 年以前常见的安装方式）
+```bash
+pip install fastapi uvicorn     # 只装最核心的两个包；没有 fastapi 命令行工具
+uvicorn main:app --reload       # 只能用 uvicorn 启动
+```
+这种写法依然能用，只是官方文档已改为推荐 `fastapi[standard]` + `fastapi dev`。
+:::
+
 启动成功后：
 
 - 打开 <http://127.0.0.1:8000> —— 看到 `{"message": "Hello, FastAPI!"}`
 - 打开 <http://127.0.0.1:8000/docs> —— 自动生成的**交互式 API 文档**（重要！）
 
-> **要点**：`uvicorn main:app --reload` 这条命令要在 `main.py` 所在的文件夹里执行。
+> **要点**：`fastapi dev main.py` / `uvicorn main:app --reload` 都要在 `main.py` 所在的文件夹里执行。
 > 按 `Ctrl + C` 停止服务器。
 
 ---
@@ -186,7 +203,7 @@ def create_todo(todo: TodoCreate):        # 注解为模型类 → 自动从请�
     return {"received": todo.model_dump()}  # model_dump() 把模型转回字典
 ```
 
-前端发送（对应你 main.html 里的 fetch 写法）：
+前端会这样发送（这段 JS 的写法在 16 章详细讲，现在看个大概即可）：
 
 ```javascript
 fetch("/todos", {
