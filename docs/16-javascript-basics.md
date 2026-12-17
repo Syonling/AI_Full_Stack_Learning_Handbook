@@ -1,7 +1,7 @@
-# 15 · JavaScript 基础
+# 16 · JavaScript 基础
 
 > JS 负责**行为**：响应点击、修改页面、和后端通信。你已经会 Python 了——本章大量用 Python 对照讲解，你会学得非常快。
-> 预计学习时间：3~4 小时。需要第 13 章 HTML；建议已学完 01 章 Python 基础。
+> 预计学习时间：3~4 小时。需要第 14 章 HTML；建议已学完 01 章 Python 基础。
 
 ---
 
@@ -11,7 +11,7 @@
 2. 掌握变量、函数、数组、对象——并知道和 Python 的对应关系
 3. 会操作 DOM：查找元素、改内容、改样式、增删节点
 4. 会监听事件（点击、输入、提交）
-5. 能完整看懂 13 章 Audio Book 原型（main.html）里那段 `<script>`
+5. 能完整看懂 14 章 Audio Book 原型（main.html）里那段 `<script>`
 
 ---
 
@@ -155,7 +155,7 @@ DOM（Document Object Model）= 浏览器把 HTML 解析成的**对象树**，JS
 ### 5.1 查找元素
 
 ```javascript
-// 现代首选：querySelector，参数就是 CSS 选择器（14 章白学了吗！）
+// 现代首选：querySelector，参数就是 CSS 选择器（15 章白学了吗！）
 const btn = document.querySelector("#submitButton");   // 按 id 找
 const card = document.querySelector(".card");          // 按 class 找第一个
 const items = document.querySelectorAll("li");         // 找全部（可遍历）
@@ -236,7 +236,7 @@ const submitButton = document.getElementById('submitButton');
 submitButton.addEventListener('click', async () => {        // 6. 监听点击
     const input = inputText.value;                           // 5.2 表单取值
 
-    const response = await fetch("/story", {                 // ← 16 章的主角：发请求
+    const response = await fetch("/story", {                 // ← 17 章的主角：发请求
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: input }),
@@ -252,7 +252,7 @@ submitButton.addEventListener('click', async () => {        // 6. 监听点击
 
 ## 8. 三件后面必用的散装武器
 
-这三样在真实前端项目里高频出现（16 章练习、轮询后台任务状态、播放进度刷新……），提前备好：
+这三样在真实前端项目里高频出现（17 章练习、轮询后台任务状态、播放进度刷新……），提前备好：
 
 ### 8.1 定时器：setTimeout / setInterval
 
@@ -334,4 +334,4 @@ const [first, second] = ["a", "b", "c"];   // first="a", second="b"
 3. 实时过滤：给第 2 题加一个搜索框，`input` 事件里用 `filter` + `classList` 隐藏不匹配的项（这就是 handbook 搜索的迷你版）。
 4. 用 Console 面板直接操作你的文档网站：`document.querySelectorAll("h2").length` 数数当前页有几个二级标题。
 
-> 下一章：[16 · JS 网络与联调](16-js-network-and-integration.md) —— fetch + async/await，前端连上你的 FastAPI！
+> 下一章：[17 · JS 网络与联调](17-js-network-and-integration.md) —— fetch + async/await，前端连上你的 FastAPI！

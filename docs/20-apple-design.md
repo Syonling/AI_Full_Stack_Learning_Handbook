@@ -1,9 +1,9 @@
-# 19 · 设计美学：Apple 风格入门
+# 20 · 设计美学：Apple 风格入门
 
 > 目标不是"抄苹果"，而是学会苹果设计背后**可迁移的纪律**：克制、留白、层次。
 > 本章基于 Apple 官方的 [Human Interface Guidelines（HIG）](https://developer.apple.com/design/human-interface-guidelines)
 > 和 Apple.com 本身（最好的活教材），把原则翻译成可直接落地的 CSS。
-> 预计学习时间：3~4 小时。强依赖 14 章（CSS）和 18 章（设计令牌）。
+> 预计学习时间：3~4 小时。强依赖 15 章（CSS）和 19 章（设计令牌）。
 
 ---
 
@@ -26,7 +26,7 @@
 |---|---|---|
 | **Hierarchy 层级** | 控件和界面元素要让位于内容，并把主次分清 | 导航、工具栏这类"控制层"浮在内容之上、做得轻；内容是舞台中心 |
 | **Harmony 和谐** | 界面与硬件、软件的形状和节奏协调 | 圆角、间距、动效统一成一套"手感"，不出现突兀的元素 |
-| **Consistency 一致** | 跨设备、跨页面保持同一套规则 | 同样的组件在任何地方长相和行为都一样（这正是 18 章设计令牌的意义） |
+| **Consistency 一致** | 跨设备、跨页面保持同一套规则 | 同样的组件在任何地方长相和行为都一样（这正是 19 章设计令牌的意义） |
 
 ::: details 旧版：经典三原则（iOS 7 起沿用到 2024 年，仍有参考价值）
 | 原则 | 含义 | 在网页上的体现 |
@@ -116,7 +116,7 @@ Apple 官方系统色（HIG 公布的调色板，需要多色时从这里取）�
 | Red | `#FF3B30` | 删除、错误 |
 | Orange | `#FF9500` | 警告 |
 
-深色模式同样一套令牌覆盖（18 章的方法直接复用）：
+深色模式同样一套令牌覆盖（19 章的方法直接复用）：
 
 ```css
 @media (prefers-color-scheme: dark) {
@@ -299,7 +299,7 @@ footer p { color: var(--color-text-muted); font-size: 14px; margin-top: var(--sp
 
 **换肤后逐条对照体会**：暖灰背景 `#f5f5f7`、17px 正文、胶囊按钮、18px 圆角卡片、
 个位数透明度的阴影、聚焦光环、hover 时卡片轻浮 1px——每一条都能在本章前六节找到出处。
-再把系统切到深色模式看一眼：**因为全部走令牌，深色版自动成立**（18 章的投资在此兑现）。
+再把系统切到深色模式看一眼：**因为全部走令牌，深色版自动成立**（19 章的投资在此兑现）。
 
 ---
 
@@ -308,7 +308,7 @@ footer p { color: var(--color-text-muted); font-size: 14px; margin-top: var(--sp
 1. **读 HIG**：<https://developer.apple.com/design/human-interface-guidelines>
    ——推荐从 Foundations 下的 *Layout*、*Typography*、*Color* 三篇读起（讲原则，不讲 iOS 专属控件的部分全部可迁移），
    再看 *Materials* 了解 Liquid Glass
-2. **拆 Apple.com**：F12 打开 Elements（13 章的技能），量它的间距是不是 8 的倍数、
+2. **拆 Apple.com**：F12 打开 Elements（14 章的技能），量它的间距是不是 8 的倍数、
    看导航栏的 backdrop-filter 参数、看按钮的 border-radius——**验证本章说的每一条**
 3. **WWDC 设计讲座**：Apple 开发者官网搜 "Design" 分类，
    WWDC25 的《Meet Liquid Glass》《Get to know the new design system》是了解新设计语言的入门首选（有字幕）
@@ -322,7 +322,7 @@ footer p { color: var(--color-text-muted); font-size: 14px; margin-top: var(--sp
 | 毛玻璃没效果 | 元素背景是全不透明色 | 背景必须半透明（`rgb(255 255 255 / 0.72)`），blur 才有东西可透 |
 | Safari 里毛玻璃失效 | 缺前缀 | 补 `-webkit-backdrop-filter` |
 | 页面"高级感"出不来 | 强调色用了三四种 / 间距随手写 | 回到纪律：一个 accent、8 的倍数 |
-| 深色模式下惨不忍睹 | 颜色写死没走令牌 | 回 18 章补令牌化 |
+| 深色模式下惨不忍睹 | 颜色写死没走令牌 | 回 19 章补令牌化 |
 | 大标题发散不精致 | 忘了负字距 | 大标题加 `letter-spacing: -0.02em` |
 | 动效卡顿 | transition 了 width/height/margin | 只动 transform 和 opacity |
 
@@ -335,6 +335,8 @@ footer p { color: var(--color-text-muted); font-size: 14px; margin-top: var(--sp
    任意产品页 hero 区的上下 padding——验证是否符合本章描述。
 3. 只改 `--color-accent` 一个变量，把你的 Apple 风主题分别调成 Green（#34C759）和 Orange（#FF9500）版本，
    体会"设计令牌 + 色彩纪律"的威力。
-4. 给你 13/14 章练习做的 about.html 页面做一次完整的 Apple 风改造。
+4. 给你 14/15 章练习做的 about.html 页面做一次完整的 Apple 风改造。
 
-> 后端同学别走：[20 · 后端代码组织](20-backend-engineering.md) —— 同样的工程优雅，Python 版。
+> 前端篇到此结束。
+>
+> 下一章：[21 · 用户登录与身份认证](21-user-authentication.md) —— 前后端一起上：给你的应用加上账号系统。

@@ -1,7 +1,7 @@
-# 14 · CSS 基础
+# 15 · CSS 基础
 
 > CSS 负责**样式**：颜色、大小、间距、布局。本章重点是**盒模型**和 **Flex 布局**——它们是所有页面布局的基础。
-> 预计学习时间：3~4 小时。需要第 13 章的 HTML 知识。
+> 预计学习时间：3~4 小时。需要第 14 章的 HTML 知识。
 
 ---
 
@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<!-- 方式 2：<style> 标签（适合单文件小页面，13 章那个 Audio Book 原型 main.html 就是这种）-->
+<!-- 方式 2：<style> 标签（适合单文件小页面，14 章那个 Audio Book 原型 main.html 就是这种）-->
 <head>
     <style>
         p { color: gray; }
@@ -234,7 +234,7 @@ body {
 }
 ```
 
-配合第 13 章的 viewport meta 标签，这就是响应式的全部基础。
+配合第 14 章的 viewport meta 标签，这就是响应式的全部基础。
 开发者工具左上角的**手机图标**（`Cmd + Shift + M`）可以模拟各种手机屏幕来调试。
 
 ---
@@ -266,10 +266,10 @@ Elements 面板选中元素后，右侧 **Styles** 区域：
 
 ## 小练习
 
-1. 给 13 章的 `about.html` 建一个外部 `style.css`：全局 `box-sizing`、正文字体与行高、页面内容宽度限制在 720px 并水平居中。
+1. 给 14 章的 `about.html` 建一个外部 `style.css`：全局 `box-sizing`、正文字体与行高、页面内容宽度限制在 720px 并水平居中。
 2. 把"我在学的技术"列表改造成卡片：白底、圆角、阴影（`box-shadow: 0 1px 3px rgba(0 0 0 / 0.1)`）、hover 时背景微变。
 3. 用 Flex 实现一个顶部导航栏：左边站点名，右边三个链接，垂直居中，两端对齐。
 4. 加一个媒体查询：屏幕小于 600px 时，第 3 题的导航改为垂直堆叠（`flex-direction: column`）。
-5. 把 13 章第 6 节的 Audio Book 原型抄成一个 `main.html`，用本章知识美化它：按钮 hover 效果、输出区圆角卡片化——全部先在 F12 里调好再抄回代码。
+5. 把 14 章第 6 节的 Audio Book 原型抄成一个 `main.html`，用本章知识美化它：按钮 hover 效果、输出区圆角卡片化——全部先在 F12 里调好再抄回代码。
 
-> 下一章：[15 · JavaScript 基础](15-javascript-basics.md) —— 让页面动起来。
+> 下一章：[16 · JavaScript 基础](16-javascript-basics.md) —— 让页面动起来。

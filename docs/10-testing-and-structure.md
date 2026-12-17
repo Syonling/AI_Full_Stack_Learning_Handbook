@@ -62,8 +62,13 @@ curl -s -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:8000/todos"
 ### 安装
 
 ```bash
-pip install pytest httpx        # TestClient 依赖 httpx
+pip install pytest httpx2       # TestClient 依赖 httpx2（装过 "fastapi[standard]" 的话已经带上了）
 ```
+
+::: details 旧版：`pip install pytest httpx`
+2026 年以前的教程都写 `httpx`。新版 Starlette（FastAPI 的底层）的 TestClient 改用 `httpx2`，
+继续用 `httpx` 仍能运行，但每次跑测试都会出现 `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated` 警告。
+:::
 
 ### 写测试（文件名必须以 test_ 开头）
 
@@ -220,19 +225,19 @@ fastapi run main.py --workers 4
 
 ---
 
-## 5. 下一步学习路线
+## 5. 后端进阶路线（先认识，不用现在学）
 
-完成本系列后，你已经具备了 Python 后端的核心能力。建议的进阶顺序：
+学到这里，你已经具备了 Python 后端的核心能力。下表是后端方向继续深入时要学的东西，本书后面会讲到其中几项（标了章节号的）：
 
 | 方向 | 学什么 | 为什么 |
 |---|---|---|
 | **ORM** | SQLAlchemy（或 SQLModel） | 用 Python 类代替手写 SQL，是业界主流做法；SQLModel 由 FastAPI 作者开发，和 Pydantic 无缝衔接 |
 | **数据库迁移** | Alembic | 表结构变更的版本管理（生产环境不能随便删库重建） |
-| **用户认证** | OAuth2 + JWT | 本书 [27 章](27-user-authentication.md) 已讲基础版；进阶看 FastAPI 官方安全章节 |
+| **用户认证** | OAuth2 + JWT | 本书 [21 章](21-user-authentication.md) 会讲基础版；进阶看 FastAPI 官方安全章节 |
 | **异步深入** | async/await、异步数据库驱动 | 高并发场景的必备 |
 | **更大的数据库** | PostgreSQL | SQLite 适合学习和小工具，多用户生产应用一般用 PostgreSQL |
-| **容器化** | Docker / Docker Compose | 部署的行业标准，见 [11 章](11-deployment.md) 和 [28 章](28-poetry-and-docker.md) |
-| **依赖管理** | uv / Poetry | 比 requirements.txt 更可靠的依赖锁定，见 [28 章](28-poetry-and-docker.md) |
+| **容器化** | Docker / Docker Compose | 部署的行业标准，见 [12 章](12-deployment.md) 和 [13 章](13-poetry-and-docker.md) |
+| **依赖管理** | uv / Poetry | 比 requirements.txt 更可靠的依赖锁定，见 [13 章](13-poetry-and-docker.md) |
 
 推荐资源：
 
@@ -249,4 +254,5 @@ fastapi run main.py --workers 4
 3. （综合挑战）从零写一个 `notes` API：字段 `id / content / created_at`，五个 CRUD 接口 + 4 个测试，全程不看 demo 代码。
 
 > 🎉 完成这个挑战，说明你已经真正掌握了 FastAPI + SQLite 后端开发！
-> 回到 [README](../README.md) 查看如何把这些能力用到你自己的项目上。
+>
+> 下一章：[11 · 后端代码组织](11-backend-engineering.md) —— 项目变大之后，代码该怎么分层、怎么拆文件。

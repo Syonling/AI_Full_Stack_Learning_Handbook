@@ -1,10 +1,10 @@
-// 行为层（对应 docs/15、16 章）
+// 行为层（对应 docs/16、17 章）
 // 运行前提：demo 后端已启动（uvicorn main:app --reload），然后双击打开 index.html 即可。
-// 架构模式：改数据 → 重新拉取 → 整体重绘 —— 页面永远和数据库一致（docs/16 第 5 节）。
+// 架构模式：改数据 → 重新拉取 → 整体重绘 —— 页面永远和数据库一致（docs/17 第 5 节）。
 
 const API = "http://127.0.0.1:8000";      // 后端地址：只写这一处，好改
 
-// ── 元素引用（docs/15 第 5 节）────────────────────────────
+// ── 元素引用（docs/16 第 5 节）────────────────────────────
 const listEl = document.querySelector("#todo-list");
 const formEl = document.querySelector("#add-form");
 const inputEl = document.querySelector("#new-title");
@@ -18,7 +18,7 @@ function showError(message) {
     setTimeout(() => errorEl.classList.add("hidden"), 3000);
 }
 
-// ── 请求封装：统一处理两类错误（docs/16 第 3 节）──────────────
+// ── 请求封装：统一处理两类错误（docs/17 第 3 节）──────────────
 async function request(path, options = {}) {
     try {
         const response = await fetch(`${API}${path}`, options);
@@ -36,7 +36,7 @@ async function request(path, options = {}) {
     }
 }
 
-// ── 渲染：数据 → 页面（docs/16 第 5.2 节 ②）───────────────────
+// ── 渲染：数据 → 页面（docs/17 第 5.2 节 ②）───────────────────
 function renderTodos(todos) {
     listEl.innerHTML = "";                 // 清空重画（简单粗暴但够用）
     for (const todo of todos) {
@@ -92,9 +92,9 @@ async function deleteTodo(id) {
     await loadTodos();
 }
 
-// ── 事件绑定与启动（docs/16 第 5.2 节 ④）──────────────────────
+// ── 事件绑定与启动（docs/17 第 5.2 节 ④）──────────────────────
 formEl.addEventListener("submit", async (event) => {
-    event.preventDefault();                // 拦住表单默认刷新（docs/15 第 6 节）
+    event.preventDefault();                // 拦住表单默认刷新（docs/16 第 6 节）
     const title = inputEl.value.trim();
     if (!title) return;                    // 空内容不提交
     await addTodo(title);

@@ -56,10 +56,28 @@ deactivate
 
 > **要点**：每次打开新终端开始工作前，先 `source .venv/bin/activate` 激活环境。
 
+::: tip Windows 用户看这里
+本书的命令以 macOS / Linux 为准。Windows 上有三处不同，其余命令基本一样：
+
+| macOS / Linux | Windows（PowerShell） |
+|---|---|
+| `python3 -m venv .venv` | `python -m venv .venv`（或 `py -m venv .venv`） |
+| `source .venv/bin/activate` | `.venv\Scripts\Activate.ps1` |
+| `python3 xxx.py` | `python xxx.py` |
+
+如果激活时报"禁止运行脚本"，先执行一次 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`。
+后面章节里的 `curl`、`ls` 等终端命令，推荐在 Windows 上装 **WSL**（Windows 里的 Linux 环境）或使用 Git Bash，就能和书里完全一致。
+:::
+
+::: tip 用 VS Code 写代码？先装好 Python 插件
+本书默认用 VS Code 编辑代码。开始写代码前，先读附录 [27 · VS Code 插件推荐](27-vscode-extensions.md) 的**第 1~2 节**：
+装好 Python 插件、选对解释器（选项目里的 `.venv`）、开启保存时自动格式化。其余插件学到对应章节时再装。
+:::
+
 ::: tip 2026 年的补充：Python 版本与更快的工具
 - **Python 版本**：新项目推荐 **Python 3.13 或 3.14**（`python3 --version` 查看）。最新版 FastAPI 要求 **Python 3.11 及以上**，太老的 Python 只能装到旧版 FastAPI。
 - **venv + pip 是地基，必须先学会**。之后再看两个更现代的选择：**uv**（Rust 写的超快包管理器，一条命令同时管 Python 版本、虚拟环境和依赖）
-  和 **Poetry**（老牌的依赖与打包工具）。两者都在 [28 · Poetry 与 Docker 入门](28-poetry-and-docker.md) 里讲。
+  和 **Poetry**（老牌的依赖与打包工具）。两者都在 [13 · Poetry 与 Docker 入门](13-poetry-and-docker.md) 里讲。
 :::
 
 ---
@@ -316,7 +334,7 @@ debug = f"{name=}"                            # 调试技巧 → name='Alice'
 ## 8. 控制流的惯用写法
 
 > if / for / while 的基本语法你已经会了，这一节只讲**实际项目里高频、但教材少讲的写法**——
-> 后面的章节（尤其 12 章和 31 章的 Agent 循环）会反复用到。
+> 后面的章节（尤其 22 章和 24 章的 Agent 循环）会反复用到。
 
 ```python
 # ── break：跳出整个循环（Agent 循环的退出方式就是它）──
@@ -358,7 +376,7 @@ for i, item in enumerate(items, start=1):    # 同时拿序号和值
 for name, score in zip(names, scores):       # 两个列表并排走
     print(name, score)
 
-# ── while 循环加安全阀：防死循环烧资源（12 章 Agent 会再遇到）──
+# ── while 循环加安全阀：防死循环烧资源（22 章 Agent 会再遇到）──
 for _ in range(10):             # 最多循环 10 次，代替裸的 while True
     if try_once():
         break
@@ -417,7 +435,7 @@ todo.title                                # 也能这样点出数据
 校验、转 JSON 等全部魔法，你只负责声明"数据长什么样"。
 
 > **要点**：本书里你**写**的类 99% 是 Pydantic 模型（只声明字段），
-> 偶尔**读**到普通类（如 31 章 Agent 里的记忆类 `MemoryStore`）。达到"看懂 self、看懂继承括号"即可，
+> 偶尔**读**到普通类（如 24 章 Agent 里的记忆类 `MemoryStore`）。达到"看懂 self、看懂继承括号"即可，
 > 不需要学习更深的面向对象体系——用到时再补。
 
 ---

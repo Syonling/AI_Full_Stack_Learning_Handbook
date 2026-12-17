@@ -1,6 +1,6 @@
-# 17 · Vue 3 入门
+# 18 · Vue 3 入门
 
-> 前提：**16 章的原生版 Todo 必须亲手写完**。框架解决的是原生开发的痛点——没痛过，学框架就是背 API。
+> 前提：**17 章的原生版 Todo 必须亲手写完**。框架解决的是原生开发的痛点——没痛过，学框架就是背 API。
 > 本章用 CDN 方式零配置入门 Vue 3，最后用它重写 Todo 页面，直观对比两种写法。
 > 预计学习时间：4~5 小时。
 
@@ -11,14 +11,14 @@
 1. 理解框架到底解决什么问题（**数据驱动视图**）
 2. 掌握 Vue 的响应式：`ref`、`reactive`、`computed`
 3. 掌握核心指令：`v-if` / `v-for` / `v-bind` / `v-on` / `v-model`
-4. 用 Vue 重写 16 章的 Todo 页面，体会代码量和心智负担的差异
+4. 用 Vue 重写 17 章的 Todo 页面，体会代码量和心智负担的差异
 5. 知道下一步的工程化路线（Vite / SFC / Router / Pinia 是什么）
 
 ---
 
 ## 1. 框架解决什么问题？
 
-回顾 16 章的原生代码，你写了两类逻辑：
+回顾 17 章的原生代码，你写了两类逻辑：
 
 1. **数据操作**：调 API、更新 todos 数组 —— 这是业务本身
 2. **DOM 同步**：createElement、append、textContent、classList…… —— 这是**把数据搬到页面上的体力活**
@@ -97,7 +97,7 @@ const undoneCount = computed(() =>
     todos.value.filter((t) => !t.done).length
 );
 // 模板里用 {{ undoneCount }}，todos 一变它自动跟着变——
-// 16 章里每次手动更新 countEl.textContent 的活，没了
+// 17 章里每次手动更新 countEl.textContent 的活，没了
 ```
 
 新手期的简单取舍：**单值用 ref，对象用 reactive，"统计/派生"用 computed**。拿不准就全用 ref。
@@ -132,7 +132,7 @@ const undoneCount = computed(() =>
 </div>
 ```
 
-对照 15/16 章的原生写法：
+对照 16/17 章的原生写法：
 
 | 原生 JS | Vue |
 |---|---|
@@ -144,7 +144,7 @@ const undoneCount = computed(() =>
 
 ---
 
-## 5. 实战：Vue 版 Todo（对比 16 章）
+## 5. 实战：Vue 版 Todo（对比 17 章）
 
 同一个后端（demo 的 Todo API），完整的 Vue 实现——注意**完全没有 DOM 操作**：
 
@@ -193,7 +193,7 @@ const undoneCount = computed(() =>
             const newTitle = ref("");
             const undoneCount = computed(() => todos.value.filter(t => !t.done).length);
 
-            // 数据操作逻辑和 16 章几乎一样——变的只是"渲染"消失了
+            // 数据操作逻辑和 17 章几乎一样——变的只是"渲染"消失了
             async function loadTodos() {
                 const res = await fetch(`${API}/todos`);
                 todos.value = await res.json();   // 赋值即更新页面
@@ -222,7 +222,7 @@ const undoneCount = computed(() =>
                 await loadTodos();
             }
 
-            onMounted(loadTodos);    // 组件挂载完成后执行 ≈ 16 章末尾那句 loadTodos()
+            onMounted(loadTodos);    // 组件挂载完成后执行 ≈ 17 章末尾那句 loadTodos()
 
             return { todos, newTitle, undoneCount, addTodo, toggleTodo, deleteTodo };
         },
@@ -233,7 +233,7 @@ const undoneCount = computed(() =>
 ```
 
 对比结论：**API 调用逻辑一行没少**（这部分是业务，框架替代不了），
-但 16 章 `renderTodos` 那 25 行 DOM 体力活**整体消失**，换成了模板里的声明。
+但 17 章 `renderTodos` 那 25 行 DOM 体力活**整体消失**，换成了模板里的声明。
 页面越复杂，这笔账差距越大——这就是框架存在的意义。
 
 ---
@@ -273,13 +273,13 @@ CDN 方式适合学习；真实 Vue 项目用**构建工具**组织，几个必�
 ## 小练习
 
 1. 把第 2 节的计数器例子加一个 `computed`：显示"是偶数/是奇数"。
-2. 抄写（别复制）第 5 节的 Vue 版 Todo 跑起来，然后给它加 16 章练习 1 的"只看未完成"过滤（提示：再来一个 `computed`）。
+2. 抄写（别复制）第 5 节的 Vue 版 Todo 跑起来，然后给它加 17 章练习 1 的"只看未完成"过滤（提示：再来一个 `computed`）。
 3. 对照实验：在 Vue 版里故意把 `todos.value = await res.json()` 改成普通变量赋值，观察页面为什么不更新——理解响应式的边界。
 4. 用官方脚手架 `npm create vue@latest` 建一个工程化项目，把你的 Todo 迁移成 `.vue` 单文件组件（这是通往真实 Vue 开发的门）。
-5. **毕业挑战**：用 Vue 重写你的 Audio Book 前端（main.html），后端用你在 16 章练习 4 写的 `/story` 接口。
+5. **毕业挑战**：用 Vue 重写你的 Audio Book 前端（main.html），后端用你在 17 章练习 4 写的 `/story` 接口。
 
 > 🎓 前端三件套 + Vue 的地基到此打完：**HTML/CSS/JS → Vue** 负责用户看到的一切，
 > **FastAPI + SQLite** 负责数据与逻辑，**Git + Docker** 负责交付上线。
-> 但先别合上书——同组还有两堂"功力课"：[18 · 前端工程组织](18-frontend-engineering.md)
-> 和 [19 · 设计美学：Apple 风格](19-apple-design.md)；然后在 [31](31-agent-from-scratch.md)、[32](32-agent-with-sdk.md) 章的项目实践里，
+> 但先别合上书——同组还有两堂"功力课"：[19 · 前端工程组织](19-frontend-engineering.md)
+> 和 [20 · 设计美学：Apple 风格](20-apple-design.md)；然后在 [24](24-agent-from-scratch.md)、[25](25-agent-with-sdk.md) 章的项目实践里，
 > 把后端、前端和 AI Agent 组装成一个真正能用的产品。

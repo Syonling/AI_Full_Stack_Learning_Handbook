@@ -1,8 +1,9 @@
-# 30 · VS Code 插件推荐：把编辑器打造成趁手的兵器
+# 27 · VS Code 插件推荐：把编辑器打造成趁手的兵器
 
 > 本章目标：装好一套适合本书（Python 后端 + 前端三件套 + AI）的 VS Code 插件，每个都知道**怎么用、什么时候用**；
 > 再玩两个"把代码画成图"的可视化插件，从更高的视角看懂项目。
-> 预计学习时间：1~2 小时（边装边试）。属于「基础工具」组，随时可读；第 4 节的可视化插件建议跑通 07 章的 demo 之后再玩。
+> 预计学习时间：1~2 小时（边装边试）。本章是附录：第 1~2 节（安装方法和 Python 必装插件）建议在 01 章时就看，
+> 其余插件可以学到对应章节时再回来装（表格里标了对应章节）；第 4 节的可视化插件需要先跑通 07 章的 demo。
 
 ---
 
@@ -51,7 +52,7 @@
 | **Python** | `ms-python.python` | Python 支持的总入口：选解释器、跑代码、测试面板 |
 | **Pylance** | `ms-python.vscode-pylance` | 智能补全、跳转定义、类型提示报错（01 章类型注解的"实时检查员"） |
 | **Python Debugger** | `ms-python.debugpy` | 断点调试（03 章第 6.2 节用的就是它） |
-| **Ruff** | `charliermarsh.ruff` | 格式化 + 代码检查二合一（20 章讲过 Ruff） |
+| **Ruff** | `charliermarsh.ruff` | 格式化 + 代码检查二合一（11 章讲过 Ruff） |
 
 装 Python 插件时会自动带上 Pylance 和 Python Debugger。
 
@@ -77,7 +78,7 @@
 ```
 
 从此每次 `Cmd + S`，缩进、空格、引号自动统一，import 自动排序。
-（前端文件同理用 Prettier，见 18 章第 6 节。）
+（前端文件同理用 Prettier，见 19 章第 6 节。）
 
 ---
 
@@ -122,7 +123,7 @@ Content-Type: application/json
 
 ### 3.4 Container Tools（`ms-azuretools.vscode-containers`）：可视化管理 Docker
 
-配合 28 章使用：左侧出现容器面板，能看到所有镜像、容器、卷，右键即可启动/停止/查看日志/进入容器；
+配合 13 章使用：左侧出现容器面板，能看到所有镜像、容器、卷，右键即可启动/停止/查看日志/进入容器；
 编辑 `Dockerfile` 和 `compose.yaml` 时有补全和检查。
 
 ::: details 旧版：Docker 插件（`ms-azuretools.vscode-docker`）
@@ -132,7 +133,7 @@ Content-Type: application/json
 
 ### 3.5 Even Better TOML（`tamasfe.even-better-toml`）
 
-给 `pyproject.toml`（28 章）加上语法高亮和格式检查，写错括号、引号立刻提示。
+给 `pyproject.toml`（13 章）加上语法高亮和格式检查，写错括号、引号立刻提示。
 
 ---
 
@@ -179,7 +180,7 @@ Content-Type: application/json
 - 前端请求了一个后端根本不存在的路径
 - 请求体的字段和后端 Pydantic 模型不一致
 
-这类错误正是 16 章"前后端联调"最常遇到的问题，平时要等到浏览器 Network 面板报 404/405/422 才发现。
+这类错误正是 17 章"前后端联调"最常遇到的问题，平时要等到浏览器 Network 面板报 404/405/422 才发现。
 
 **怎么用**：
 
@@ -208,9 +209,9 @@ Content-Type: application/json
 
 | 插件 | ID | 用途 | 对应章节 |
 |---|---|---|---|
-| **Live Preview** | `ms-vscode.live-server` | 编辑器内预览 HTML，保存自动刷新（还能解决 ES Modules 不能用 file:// 打开的问题） | 13、18 章 |
-| **Prettier** | `esbenp.prettier-vscode` | 前端代码格式化 | 18 章 |
-| **Vue (Official)** | `Vue.volar` | `.vue` 文件的高亮、补全、类型检查 | 17 章 |
+| **Live Preview** | `ms-vscode.live-server` | 编辑器内预览 HTML，保存自动刷新（还能解决 ES Modules 不能用 file:// 打开的问题） | 14、19 章 |
+| **Prettier** | `esbenp.prettier-vscode` | 前端代码格式化 | 19 章 |
+| **Vue (Official)** | `Vue.volar` | `.vue` 文件的高亮、补全、类型检查 | 18 章 |
 | **Code Spell Checker** | `streetsidesoftware.code-spell-checker` | 变量名、注释里的英文拼写检查（`recieve` → `receive`） | 全书 |
 | **Todo Tree** | `Gruntfuggly.todo-tree` | 把代码里所有 `TODO` / `FIXME` 注释汇总成一棵树 | 全书 |
 | **indent-rainbow** | `oderwat.indent-rainbow` | 每层缩进不同颜色，Python 缩进错误一眼看出 | 01 章 |
@@ -220,14 +221,14 @@ Content-Type: application/json
 
 ## 6. AI 编程插件
 
-29 章讲的 AI 编程助手大多有 VS Code 插件：
+23 章讲的 AI 编程助手大多有 VS Code 插件：
 
 | 插件 | ID | 说明 |
 |---|---|---|
 | **Claude Code for VS Code** | `anthropic.claude-code` | 在编辑器里使用 Claude Code，改动以 diff 形式展示，可逐块接受 |
 | **GitHub Copilot Chat** | `GitHub.copilot-chat` | Copilot 的聊天与 Agent 模式（有免费额度） |
 
-> 用法和安全底线见 [29 章](29-ai-coding-harness.md)。一个建议：**刚开始学的前几周少用行内自动补全**。
+> 用法和安全底线见 [23 章](23-ai-coding-harness.md)。一个建议：**刚开始学的前几周少用行内自动补全**。
 > 它补得太顺手，你会失去"自己想出下一行"的练习机会。卡住了再问 AI 聊天，效果更好。
 
 ---
@@ -275,5 +276,4 @@ Content-Type: application/json
 5. 用 APISentry 扫描 demo，按第 4.3 节的实验故意制造一个方法不匹配，看它能否发现。
 6. 给你的练习仓库写一份 `.vscode/extensions.json`，并按第 7 节修改 `.gitignore` 让它能被提交。
 
-> 基础工具组到此结束。下一站：[04 · FastAPI 入门](04-fastapi-basics.md)（如果还没学的话），
-> 或继续进阶选修 [12 · AI Agent 开发](12-ai-agents.md)。
+> 下一章：[28 · 终端命令速查与实战](28-terminal-cheatsheet.md) —— 另一份随时查阅的附录。

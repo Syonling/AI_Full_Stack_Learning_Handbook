@@ -203,7 +203,7 @@ def create_todo(todo: TodoCreate):        # 注解为模型类 → 自动从请�
     return {"received": todo.model_dump()}  # model_dump() 把模型转回字典
 ```
 
-前端会这样发送（这段 JS 的写法在 16 章详细讲，现在看个大概即可）：
+前端会这样发送（这段 JS 的写法在 17 章详细讲，现在看个大概即可）：
 
 ```javascript
 fetch("/todos", {

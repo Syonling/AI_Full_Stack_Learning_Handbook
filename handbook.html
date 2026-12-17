@@ -1249,7 +1249,7 @@ COPY app/ ./app/
 WORKDIR /code/app          # demo 的模块用顶层 import（from config import ...），要在 app/ 里启动
 EXPOSE 8000
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]`,
- tip:"配 .dockerignore（.venv/、*.db、.env）防止垃圾进镜像。容器里必须监听 0.0.0.0。多个服务一起跑用 Docker Compose（28 章）。"},
+ tip:"配 .dockerignore（.venv/、*.db、.env）防止垃圾进镜像。容器里必须监听 0.0.0.0。多个服务一起跑用 Docker Compose（13 章）。"},
 
 {cat:"deploy", title:"docker 构建与运行", kw:"build run ps logs stop 命令",
  desc:"构建镜像、运行容器、日常管理。",
@@ -1305,7 +1305,7 @@ curl -s -X PUT "http://127.0.0.1:8000/todos/1" \\
 curl -s -i -X DELETE "http://127.0.0.1:8000/todos/1"`},
 
 {cat:"test", title:"TestClient 自动化测试", kw:"pytest 单元测试 assert testclient",
- desc:"不启动 uvicorn，直接在内存里调用应用。需要 pip install pytest httpx。",
+ desc:"不启动 uvicorn，直接在内存里调用应用。需要 pip install pytest httpx2（装过 "fastapi[standard]" 就已带上）。",
  code:`# test_main.py（文件名必须 test_ 开头）
 import pytest
 from fastapi.testclient import TestClient
@@ -1714,7 +1714,7 @@ graph.add_conditional_edges("count", should_continue)`},
 复杂 Agent（循环/审批/多Agent）→ LangGraph
 接第三方服务（GitHub/Slack）  → MCP（用现成 Server）
 教 Agent 领域规范          → Skill（按需加载知识）`,
- tip:"初学路线：先弄懂手写循环（内功，31 章）→ 再用官方 SDK 做项目（32 章）→ LangGraph / MCP / Skill 用时查文档。"},
+ tip:"初学路线：先弄懂手写循环（内功，24 章）→ 再用官方 SDK 做项目（25 章）→ LangGraph / MCP / Skill 用时查文档。"},
 
 {cat:"agent", title:"Agent 常见错误", kw:"401 死循环 token 工具不调用 排错",
  desc:"Agent 开发最常踩的几个坑。",
@@ -2530,7 +2530,7 @@ mv a b         b 存在直接覆盖 → 移动前 ls 确认
 
 /* ── 工具链 ─────────────────────────────── */
 {cat:"tools", title:"uv：新一代 Python 项目管理", kw:"uv init add sync run 依赖 虚拟环境 pyproject",
- desc:"一个工具管 Python 版本、虚拟环境、依赖和锁文件，速度很快。详见 28 章。",
+ desc:"一个工具管 Python 版本、虚拟环境、依赖和锁文件，速度很快。详见 13 章。",
  code:`uv init --bare             # 只生成 pyproject.toml
 uv add fastapi             # 添加依赖（自动建 .venv、写锁文件 uv.lock）
 uv add --dev pytest ruff   # 开发依赖
@@ -2539,7 +2539,7 @@ uv run pytest              # 在项目环境里运行命令，无需手动激活
  tip:"pyproject.toml 和 uv.lock 都要提交到 Git；.venv/ 不提交。"},
 
 {cat:"tools", title:"Poetry 2.x 常用命令", kw:"poetry add install env activate lock group",
- desc:"Poetry 2.x 使用标准 [project] 表；纯应用项目加 package-mode = false。详见 28 章。",
+ desc:"Poetry 2.x 使用标准 [project] 表；纯应用项目加 package-mode = false。详见 13 章。",
  code:`poetry init                        # 交互式生成 pyproject.toml
 poetry add fastapi                 # 添加依赖
 poetry add --group dev pytest      # 开发依赖
@@ -2548,7 +2548,7 @@ poetry run uvicorn main:app        # 在虚拟环境里运行
 eval $(poetry env activate)        # 激活虚拟环境（2.x 起 poetry shell 已移除）`},
 
 {cat:"tools", title:"Docker Compose：一条命令起整套服务", kw:"docker compose up down logs compose.yaml volume",
- desc:"用 compose.yaml 描述多个容器（API + 数据库），一起启动、一起停止。详见 28 章。",
+ desc:"用 compose.yaml 描述多个容器（API + 数据库），一起启动、一起停止。详见 13 章。",
  code:`# compose.yaml（新版不需要 version 字段）
 services:
   api:
@@ -2566,7 +2566,7 @@ docker compose logs -f api     # 看日志
 docker compose down            # 停止并删除容器（卷保留）`},
 
 {cat:"tools", title:"AGENTS.md / CLAUDE.md：给 AI 编程助手的项目说明", kw:"agents.md claude.md harness 编程助手 规范",
- desc:"放在仓库根目录，AI 编程助手每次启动都会读。写清楚怎么跑、怎么测、有什么规矩。详见 29 章。",
+ desc:"放在仓库根目录，AI 编程助手每次启动都会读。写清楚怎么跑、怎么测、有什么规矩。详见 23 章。",
  code:`# AGENTS.md
 ## 运行
 cd demo/app && fastapi dev main.py
@@ -2579,7 +2579,7 @@ pytest -q          # 改完代码必须全部通过
 
 /* ── Agent 补充（官方 SDK / 记忆）──────────────── */
 {cat:"agent", title:"OpenAI Agents SDK 最小示例", kw:"openai-agents runner function_tool agent sdk",
- desc:"Runner 负责循环，@function_tool 从函数签名和 docstring 生成工具定义。详见 12 章第 7.2 节、32 章。",
+ desc:"Runner 负责循环，@function_tool 从函数签名和 docstring 生成工具定义。详见 22 章第 7.2 节、25 章。",
  code:`# pip install openai-agents
 from agents import Agent, Runner, SQLiteSession, function_tool
 
@@ -2595,7 +2595,7 @@ print(result.final_output)`,
  tip:"在 async def（如 FastAPI 接口）里要用 await Runner.run(...)，不能用 run_sync。"},
 
 {cat:"agent", title:"危险操作要人工确认（needs_approval）", kw:"human in the loop 审批 interruptions approve reject",
- desc:"OpenAI Agents SDK：工具加 needs_approval=True，运行会暂停在 result.interruptions，确认后继续。详见 32 章第 4.2 节。",
+ desc:"OpenAI Agents SDK：工具加 needs_approval=True，运行会暂停在 result.interruptions，确认后继续。详见 25 章第 4.2 节。",
  code:`@function_tool(needs_approval=True)
 async def delete_todo(todo_id: int) -> str: ...
 
@@ -2607,7 +2607,7 @@ while result.interruptions:
     result = await Runner.run(agent, state)`},
 
 {cat:"agent", title:"输入护栏的两个坑", kw:"guardrail input_guardrail run_in_parallel session 误伤",
- desc:"① 默认和主 Agent 并行运行，被拦下时主 Agent 可能已经花了钱、执行了工具；② 用了 Session 时护栏收到整段历史。详见 32 章第 3.1 节。",
+ desc:"① 默认和主 Agent 并行运行，被拦下时主 Agent 可能已经花了钱、执行了工具；② 用了 Session 时护栏收到整段历史。详见 25 章第 3.1 节。",
  code:`@input_guardrail(run_in_parallel=False)   # 先检查，通过了再开始
 async def topic_guardrail(ctx, agent, input):
     text = latest_user_text(input)         # 只判断最新一句，别判断整段历史
@@ -2615,7 +2615,7 @@ async def topic_guardrail(ctx, agent, input):
     return GuardrailFunctionOutput(output_info=check, tripwire_triggered=not check.on_topic)`},
 
 {cat:"agent", title:"Claude Agent SDK：自定义工具", kw:"claude-agent-sdk tool create_sdk_mcp_server allowed_tools mcp__",
- desc:"工具打包成进程内 MCP Server；工具全名是 mcp__{server}__{tool}。详见 32 章第 8 节。",
+ desc:"工具打包成进程内 MCP Server；工具全名是 mcp__{server}__{tool}。详见 25 章第 8 节。",
  code:`from claude_agent_sdk import ClaudeAgentOptions, create_sdk_mcp_server, tool
 
 @tool("add_todo", "新建一条待办", {"title": str})
@@ -2631,7 +2631,7 @@ options = ClaudeAgentOptions(
 )`},
 
 {cat:"agent", title:"Agent 的三种记忆", kw:"memory 记忆 短期 长期 摘要 上下文工程",
- desc:"模型本身没有记忆，记忆全靠你的代码在每次请求前塞进上下文。详见 31 章。",
+ desc:"模型本身没有记忆，记忆全靠你的代码在每次请求前塞进上下文。详见 24 章。",
  code:`工作记忆  一次提问内的 messages（含工具调用）   → 循环里的局部变量
 短期记忆  某个会话的对话历史                    → SQLite messages 表，按 session_id
 长期记忆  跨会话的事实（名字、偏好、目标）        → facts 表 + remember/recall 工具

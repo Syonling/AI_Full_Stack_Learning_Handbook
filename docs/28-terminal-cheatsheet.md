@@ -1,4 +1,4 @@
-# 26 · 终端命令速查与实战
+# 28 · 终端命令速查与实战
 
 > 全书用过的终端命令都散在各章。本章把它们**收拢 + 补全**：从基础操作到数据库交互的组合拳，
 > 按"你想干什么"组织，方便随时回来查。
@@ -134,7 +134,7 @@ curl -s "http://127.0.0.1:8000/todos" | python3 -m json.tool
 ping baidu.com             # 网络通不通（Ctrl+C 停止）
 which python3              # 这个命令的可执行文件在哪（排查"用的到底是哪个 python"）
 which uvicorn              # 验证虚拟环境是否激活的妙招：路径应含 .venv
-ipconfig getifaddr en0     # macOS 查本机局域网 IP（11 章手机联调用过）
+ipconfig getifaddr en0     # macOS 查本机局域网 IP（12 章手机联调用过）
 
 echo $PATH                 # 查看环境变量
 export API_KEY="xxx"       # 设置环境变量（当前终端有效，08 章讲过持久化方案）
@@ -147,15 +147,15 @@ env | grep ANTHROPIC       # 列出匹配的环境变量
 python3 -m venv .venv && source .venv/bin/activate    # 01 章
 pip install -r requirements.txt                       # 01 章
 uvicorn main:app --reload                             # 04 章
-uvicorn app.main:app --reload                         # 20 章（包结构）
-python3 -m http.server 3000                           # 18 章（前端服务器）
+uvicorn app.main:app --reload                         # 11 章（包结构）
+python3 -m http.server 3000                           # 19 章（前端服务器）
 fastapi dev main.py                                   # 04 章（官方 CLI，等价于 uvicorn --reload）
-poetry install / poetry run pytest                    # 28 章
-uv sync / uv run pytest                               # 28 章
-docker compose up -d                                  # 28 章
+poetry install / poetry run pytest                    # 13 章
+uv sync / uv run pytest                               # 13 章
+docker compose up -d                                  # 13 章
 pytest -v                                             # 10 章
 git status / add / commit / push                      # 02 章
-docker build -t name . && docker run -p 8000:8000 name   # 11 章
+docker build -t name . && docker run -p 8000:8000 name   # 12 章
 ```
 
 ---

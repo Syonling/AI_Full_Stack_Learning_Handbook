@@ -1,4 +1,4 @@
-# 12 · AI Agent 开发：Agent / MCP / Skill / LangChain / LangGraph / 官方 Agent SDK
+# 22 · AI Agent 开发：Agent / MCP / Skill / LangChain / LangGraph / 官方 Agent SDK
 
 > 本章目标：建立 AI Agent 开发的完整概念地图，看懂并能写出基础的 Agent 代码。
 > 本章为**纯教学章节**（不含配套 demo 项目），代码示例可自行创建文件练习。
@@ -641,7 +641,7 @@ asyncio.run(main())
 | **Microsoft Agent Framework** | 微软 | AutoGen 与 Semantic Kernel 的合并后继者，.NET / Python | <https://learn.microsoft.com/agent-framework/> |
 
 > **要点**：官方 SDK 之间的概念高度相似（Agent / Tool / Session / Handoff / Guardrail / Tracing）。
-> **学透一个，其他的看文档一小时就能上手。** 本书 [32 章](32-agent-with-sdk.md) 会用 OpenAI Agents SDK 做一个完整项目。
+> **学透一个，其他的看文档一小时就能上手。** 本书 [25 章](25-agent-with-sdk.md) 会用 OpenAI Agents SDK 做一个完整项目。
 
 ---
 
@@ -675,8 +675,8 @@ asyncio.run(main())
 | 想让 Agent 用第三方服务（GitHub/Slack…） | **MCP** | 不用自己写对接，用现成 Server |
 | 让 Agent 掌握你的领域规范 | **Skill** | 按需加载知识，不占常驻上下文 |
 
-> **给初学者的路线**：先把 2.3 的手写循环完全弄懂（这是内功，31 章会用它做一个带记忆的完整项目），
-> 再挑一个官方 SDK 深入（32 章用 OpenAI Agents SDK 做完整项目），
+> **给初学者的路线**：先把 2.3 的手写循环完全弄懂（这是内功，24 章会用它做一个带记忆的完整项目），
+> 再挑一个官方 SDK 深入（25 章用 OpenAI Agents SDK 做完整项目），
 > LangChain / LangGraph 在需要复杂编排时再学，MCP 和 Skill 在需要时查文档。
 
 ---
@@ -729,3 +729,5 @@ asyncio.run(main())
 
 > 🎉 学完本章，你已经具备了「后端 API + AI Agent」的完整知识地图——
 > 这两者结合（比如给你的 FastAPI 应用加上 AI 能力）正是当下最有价值的全栈技能之一。
+>
+> 下一章：[23 · AI 编程助手与 Harness](23-ai-coding-harness.md) —— 换个角度：用 AI Agent 帮你写代码，并且让它写得靠谱。

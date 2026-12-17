@@ -1,8 +1,8 @@
-# 16 · JS 网络与联调：fetch + 前后端打通
+# 17 · JS 网络与联调：fetch + 前后端打通
 
 > 本章是前端部分的**实战核心**：学会 fetch 和 async/await，然后给你的 Todo API 写一个完整的前端页面。
 > 页面代码与 [demo/frontend/](../demo/frontend/) **逐行对应**，建议边读边跑。
-> 预计学习时间：4~5 小时。需要 13~15 章 + 后端 07 章（demo API 要能跑起来）。
+> 预计学习时间：4~5 小时。需要 14~16 章 + 后端 07 章（demo API 要能跑起来）。
 
 ---
 
@@ -139,13 +139,13 @@ F12 → **Network（网络）** 标签页，刷新页面后你能看到每一个
 ## 5. 实战：给 Todo API 写完整前端
 
 目标效果：输入框添加待办 → 列表展示 → 复选框切换完成 → 删除按钮删掉，全部实时同步到 SQLite。
-代码在 [demo/frontend/](../demo/frontend/)，三个文件各司其职（13~15 章的知识各归各位）：
+代码在 [demo/frontend/](../demo/frontend/)，三个文件各司其职（14~16 章的知识各归各位）：
 
 ```
 demo/frontend/
-├── index.html    # 结构（13 章）
-├── style.css     # 样式（14 章）
-└── app.js        # 行为（15 章 + 本章）
+├── index.html    # 结构（14 章）
+├── style.css     # 样式（15 章）
+└── app.js        # 行为（16 章 + 本章）
 ```
 
 ### 5.1 运行方式
@@ -187,7 +187,7 @@ function renderTodos(todos) {
         checkbox.addEventListener("change", () => toggleTodo(todo));
 
         const span = document.createElement("span");
-        span.textContent = todo.title;       // 用户输入 → textContent（15 章安全铁律）
+        span.textContent = todo.title;       // 用户输入 → textContent（16 章安全铁律）
         span.className = todo.done ? "title done" : "title";
 
         const delBtn = document.createElement("button");
@@ -238,7 +238,7 @@ async function deleteTodo(id) {
 
 ```javascript
 formEl.addEventListener("submit", async (event) => {
-    event.preventDefault();                  // 拦住表单默认刷新（15 章）
+    event.preventDefault();                  // 拦住表单默认刷新（16 章）
     const title = inputEl.value.trim();
     if (!title) return;                      // 空内容不提交
     await addTodo(title);
@@ -249,7 +249,7 @@ loadTodos();                                 // 打开页面先加载一次
 ```
 
 注意这个架构：**"改数据 → 重新拉取 → 整体重绘"**。它不是性能最优的，但逻辑最简单、
-永远不会出现"页面和数据库对不上"。等你以后觉得"每次全量重绘好浪费"时——恭喜，你已经理解了 Vue/React 要解决的问题（17 章见）。
+永远不会出现"页面和数据库对不上"。等你以后觉得"每次全量重绘好浪费"时——恭喜，你已经理解了 Vue/React 要解决的问题（18 章见）。
 
 ### 5.3 验收清单（务必逐项跑一遍）
 
@@ -280,9 +280,9 @@ loadTodos();                                 // 打开页面先加载一次
 1. 加"只看未完成"过滤按钮（提示：GET `/todos?done=false`，07 章的查询参数终于被前端用上了）。
 2. 把 `alert` 错误提示改成页面顶部的红色横幅 div，3 秒后自动消失（`setTimeout`）。
 3. 双击标题进入编辑模式，改完回车发 PUT 更新 title（提示：`dblclick` 事件 + 临时替换成 input）。
-4. **终极练习（AudioBook 前传）**：不看 demo，从零实现 13 章第 6 节那个 Audio Book 迷你应用的完整前后端——
+4. **终极练习（AudioBook 前传）**：不看 demo，从零实现 14 章第 6 节那个 Audio Book 迷你应用的完整前后端——
    后端两个接口：`POST /story`（接收 `{"text": ...}` 存入 SQLite）、`GET /story`（返回全部故事列表）；
    前端一个页面：textarea + Submit 提交 + Inquiry 查询展示。
    做完它，你就具备了独立做一个小型全栈应用的能力。
 
-> 下一章：[17 · Vue 3 入门](17-vue-basics.md) —— 体验框架如何把本章 100 行 DOM 代码变成 30 行。
+> 下一章：[18 · Vue 3 入门](18-vue-basics.md) —— 体验框架如何把本章 100 行 DOM 代码变成 30 行。

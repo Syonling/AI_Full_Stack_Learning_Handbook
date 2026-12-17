@@ -1,4 +1,4 @@
-# 11 · 部署入门
+# 12 · 部署入门
 
 > 本章目标：理解"让别人也能访问你的 API"需要什么，掌握生产运行方式，初识 Docker。
 > 预计学习时间：3~4 小时。概念为主 + 可跟做的 Docker 示例。
@@ -132,7 +132,7 @@ COPY app/ ./app/
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
-问题：`app.main:app` 是**包结构**（20 章）的启动方式，而 demo 的 `main.py` 写的是
+问题：`app.main:app` 是**包结构**（11 章）的启动方式，而 demo 的 `main.py` 写的是
 `from config import settings`，在 `/code` 目录下启动会报 `ModuleNotFoundError: No module named 'config'`。
 :::
 
@@ -175,7 +175,7 @@ docker run -p 8000:8000 --env-file .env todo-api   # 注入配置（第 08 章�
 > docker run -p 8000:8000 -v todo-data:/code/data -e DB_FILENAME=data/todos.db todo-api
 > ```
 >
-> 删掉容器再启动一个新的，数据还在。多个服务（API + 数据库）一起编排用 **Docker Compose**，见 [28 章](28-poetry-and-docker.md)。
+> 删掉容器再启动一个新的，数据还在。多个服务（API + 数据库）一起编排用 **Docker Compose**，见 [13 章](13-poetry-and-docker.md)。
 
 ---
 
@@ -235,5 +235,4 @@ uvicorn（你的 FastAPI 应用）   ← 只监听本机，不直接暴露给公
 3. 停掉容器再启动一个新容器，观察数据是否还在——理解"容器是一次性的"。
 4. 对照第 5 节清单，逐项检查 demo 目前的状态，把不满足的项修掉。
 
-> 下一章：[20 · 后端代码组织](20-backend-engineering.md)，然后是 [27 · 用户登录与身份认证](27-user-authentication.md)——工程化落地的收官。
-> 之后是进阶选修 [12 · AI Agent](12-ai-agents.md)、13 章起的前端篇，以及 31 章起的项目实践：从 0 写 Agent。
+> 下一章：[13 · Poetry 与 Docker](13-poetry-and-docker.md) —— 更可靠的依赖管理，以及用 Docker Compose 一条命令跑起整套服务。

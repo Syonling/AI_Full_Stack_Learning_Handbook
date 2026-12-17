@@ -1,12 +1,12 @@
-# 32 · 项目实践②：用官方 SDK 写一个能干活的 Agent
+# 25 · 项目实践②：用官方 SDK 写一个能干活的 Agent
 
 > 本章目标：用 **OpenAI Agents SDK** 做一个"待办助手"，它能通过 HTTP 操作你在 07 章写的 Todo API。
 > 一路用上 SDK 的六个核心概念（工具、记忆、护栏、转交、人工确认、追踪），包装成 FastAPI 接口，并写好离线测试。
 > 最后用 **Claude Agent SDK** 把同一个助手再实现一遍，对比两家 SDK 的思路。
-> 预计学习时间：4~6 小时。前置：[07 CRUD](07-fastapi-sqlite-crud.md)、[12 章第 7 节](12-ai-agents.md)、[31 章](31-agent-from-scratch.md)。
+> 预计学习时间：4~6 小时。前置：[07 CRUD](07-fastapi-sqlite-crud.md)、[22 章第 7 节](22-ai-agents.md)、[24 章](24-agent-from-scratch.md)。
 
-> **和前面章节的分工**：12 章第 7 节用天气例子讲了"SDK 是什么、最小用法、去哪看文档"；
-> 31 章手写了循环和记忆。本章**不再解释这些基础**，而是做一个完整的小项目，
+> **和前面章节的分工**：22 章第 7 节用天气例子讲了"SDK 是什么、最小用法、去哪看文档"；
+> 24 章手写了循环和记忆。本章**不再解释这些基础**，而是做一个完整的小项目，
 > 重点放在**真实项目才会遇到的问题**上：危险操作要人确认、护栏怎么写才不误伤、怎么不花钱地测试。
 
 ---
@@ -14,7 +14,7 @@
 ## 学习目标
 
 1. 用 `@function_tool` 把 HTTP 调用变成 Agent 的工具，理解"函数签名 + docstring = 工具说明"
-2. 用 `SQLiteSession` 一行实现多轮记忆，对照 31 章理解它替你做了什么
+2. 用 `SQLiteSession` 一行实现多轮记忆，对照 24 章理解它替你做了什么
 3. 写一个**不误伤**的输入护栏（Guardrail），理解"并行 / 阻塞"两种模式的区别
 4. 用 Handoff 把任务转交给另一个 Agent
 5. 用 `needs_approval` 让删除这类危险操作必须经过人工确认
@@ -91,7 +91,7 @@ import httpx
 from agents import function_tool
 
 API_URL = os.getenv("TODO_API_URL", "http://127.0.0.1:8000")
-http = httpx.AsyncClient(base_url=API_URL, timeout=10)   # 16 章 fetch 的 Python 版
+http = httpx.AsyncClient(base_url=API_URL, timeout=10)   # 17 章 fetch 的 Python 版
 
 
 def _fmt(todo: dict) -> str:
@@ -153,7 +153,7 @@ async def delete_todo(todo_id: int) -> str:
     return f"已删除 #{todo_id}"
 ```
 
-和 31 章手写 JSON Schema 对比，这里**一个 schema 都没写**：
+和 24 章手写 JSON Schema 对比，这里**一个 schema 都没写**：
 
 - `@function_tool` 读取**函数签名**（参数名、类型注解）和 **docstring**（函数说明、`Args:` 里每个参数的说明），自动生成工具定义。
   01 章的类型注解、函数文档，在这里直接变成了模型能读懂的"说明书"。
@@ -161,7 +161,7 @@ async def delete_todo(todo_id: int) -> str:
   让模型每次都明确给出，比如 `description` 没有就传空字符串。
 - 工具是 `async def`：网络请求时不阻塞，用的是 `httpx.AsyncClient`（它就是 Python 版的 `fetch`）。
 - 404 这种"预料之中"的情况，返回一句模型能看懂的话；`raise_for_status()` 抛出的其他异常，SDK 会自动转成错误信息发给模型，
-  效果相当于 31 章里手写的 `try/except` + `is_error`。
+  效果相当于 24 章里手写的 `try/except` + `is_error`。
 - `delete_todo` 加了 **`needs_approval=True`**：模型可以"提议"删除，但**必须有人点头才会真正执行**（第 4.2 节）。
 
 ---
@@ -333,8 +333,8 @@ if __name__ == "__main__":
 `SQLiteSession(session_id, db_path="sessions.db")`，传给 `Runner.run(..., session=session)`，多轮记忆就有了：
 每次运行前，SDK 自动读出历史拼到输入前面；运行结束后，自动把新的消息（包括工具调用）存回去。
 
-对照 31 章，这一行替你做了 `MemoryStore` 里 `history()` 和 `add_turn()` 的事。**它没做的**：
-长期事实记忆（31 章的 `facts` 表）和历史太长时的摘要压缩。这些仍然要你自己设计，或使用 SDK 文档里的其他 Session 实现。
+对照 24 章，这一行替你做了 `MemoryStore` 里 `history()` 和 `add_turn()` 的事。**它没做的**：
+长期事实记忆（24 章的 `facts` 表）和历史太长时的摘要压缩。这些仍然要你自己设计，或使用 SDK 文档里的其他 Session 实现。
 
 ### 4.2 人工确认（Human-in-the-loop）
 
@@ -421,13 +421,13 @@ uv run fastapi dev server.py --port 8001     # demo 已经占用了 8000
 - **`async def` 里必须用 `await Runner.run(...)`**，不能用 `Runner.run_sync`。后者会自己启动一个事件循环，在已经运行的事件循环里调用会报错。
 - **网页上没有 `input()` 可以确认**，所以这里对危险操作**一律拒绝**，并通过 `rejection_message` 告诉模型原因，模型会据此向用户解释。
   完整做法是：把 `state.to_string()` 存进数据库，接口返回"待确认"，前端弹窗，用户点确认后再调用另一个接口继续。这是第 9 节的挑战练习。
-- **安全问题**：现在任何人只要知道别人的 `session_id`，就能接着别人的对话聊。正式产品里，`session_id` 应该由登录用户的身份生成（27 章），而不是由客户端随便传。
+- **安全问题**：现在任何人只要知道别人的 `session_id`，就能接着别人的对话聊。正式产品里，`session_id` 应该由登录用户的身份生成（21 章），而不是由客户端随便传。
 
 ---
 
 ## 6. 离线测试：test_assistant.py
 
-31 章是给自己的 Agent 传一个"假客户端"。这里思路一样，只是 SDK 规定了模型的接口（`Model` 类），
+24 章是给自己的 Agent 传一个"假客户端"。这里思路一样，只是 SDK 规定了模型的接口（`Model` 类），
 我们写一个 `FakeModel` 按剧本返回输出，再通过 `monkeypatch` 把三个 Agent 的 `model` 换成它。Todo API 也换成用字典模拟的假接口。
 
 ```python
@@ -612,19 +612,19 @@ uv run pytest -v
 被拦下的消息**不会连累**之后的对话、删除必须确认（确认 / 拒绝两种情况）、转交后由 planner 创建待办。
 
 > 这几个测试都是"剧本"：模型说什么是我们写死的。它们验证的是**你的代码**对各种模型行为的处理是否正确，
-> 模型本身"判断得准不准"要用 Eval 来衡量（33 章）。
+> 模型本身"判断得准不准"要用 Eval 来衡量（26 章）。
 
 ---
 
 ## 7. 对照：手写 vs 官方 SDK
 
-| 功能 | 31 章手写 | OpenAI Agents SDK |
+| 功能 | 24 章手写 | OpenAI Agents SDK |
 |---|---|---|
 | Agent 循环 | `for _ in range(max_turns)` + 判断 `stop_reason` | `Runner.run`（默认 `max_turns=10`） |
 | 工具定义 | 手写 JSON Schema | `@function_tool`，从签名和 docstring 自动生成 |
 | 工具出错 | 手写 `try/except` + `is_error` | 自动把异常转成错误信息发给模型 |
 | 多轮记忆 | `MemoryStore` 两张表 + 拼 messages | `SQLiteSession` 一行 |
-| 长期事实记忆 | `facts` 表 + `remember/recall` 工具 | 没有现成的，照 31 章的思路自己做成工具 |
+| 长期事实记忆 | `facts` 表 + `remember/recall` 工具 | 没有现成的，照 24 章的思路自己做成工具 |
 | 上下文压缩 | `_maybe_summarize` | 需要自己做，或使用 SDK 提供的其他 Session 实现 |
 | 护栏 | 没有 | `input_guardrails` / `output_guardrails` |
 | 多 Agent | 没有 | `handoffs`、`agent.as_tool()` |
@@ -632,20 +632,20 @@ uv run pytest -v
 | 追踪 | 只有日志 | `trace()`，后台可视化回放 |
 
 **结论**：SDK 帮你省掉的是"每个 Agent 都要写一遍"的通用部分。**记什么、工具怎么设计、护栏怎么判断**，
-这些和你的业务有关的部分，SDK 替你做不了。31 章练的正是这部分能力。
+这些和你的业务有关的部分，SDK 替你做不了。24 章练的正是这部分能力。
 
 ---
 
 ## 8. 同一个助手，Claude Agent SDK 版
 
-12 章第 7.3 节说过，Claude Agent SDK 是把 **Claude Code 的整套 harness** 做成了库，默认自带读写文件、执行命令等内置工具。
+22 章第 7.3 节说过，Claude Agent SDK 是把 **Claude Code 的整套 harness** 做成了库，默认自带读写文件、执行命令等内置工具。
 做待办助手不需要这些，所以这里**全部关掉**，只给它我们自己的工具。
 
 ```bash
 uv add claude-agent-sdk
 ```
 
-凭证按官方文档配置（API key 或登录），见 12 章第 7.3 节的链接。
+凭证按官方文档配置（API key 或登录），见 22 章第 7.3 节的链接。
 
 ```python
 """同一个待办助手的 Claude Agent SDK 版：python claude_version.py"""
@@ -697,7 +697,7 @@ async def complete_todo(args: dict[str, Any]) -> dict[str, Any]:
     return text(f"已完成 #{args['todo_id']}")
 
 
-# 把工具打包成一个"进程内 MCP Server"（12 章第 3 节的 MCP，只是不用单独起进程）
+# 把工具打包成一个"进程内 MCP Server"（22 章第 3 节的 MCP，只是不用单独起进程）
 todo_server = create_sdk_mcp_server(name="todo", version="1.0.0",
                                     tools=[list_todos, add_todo, complete_todo])
 
@@ -774,12 +774,12 @@ uv run python claude_version.py
 1. **跑通**：启动 demo 后端，运行 `cli.py`，把第 4.3 节的几句话都试一遍。打开 OpenAI 后台的 Traces 页面，找到"转交"那一次，看清楚每一步。
 2. **加工具**：给 demo 加一个"按关键词搜索待办"的接口（或直接在工具里过滤 `list_todos` 的结果），再加一个 `search_todos` 工具，并写测试。
 3. **输出护栏**：参考官方文档，加一个 `output_guardrail`，检查回答里不能出现 `sk-` 开头的字符串（防止泄露 key）。
-4. **长期记忆**：把 31 章的 `remember` / `recall` 改写成 `@function_tool`，让待办助手也能记住"用户喜欢早上学习"这类偏好。
+4. **长期记忆**：把 24 章的 `remember` / `recall` 改写成 `@function_tool`，让待办助手也能记住"用户喜欢早上学习"这类偏好。
 5. **Claude 版确认**：给 `claude_version.py` 加上 `delete_todo` 工具，**不**放进 `allowed_tools`，用 `can_use_tool` 回调在命令行里询问确认。
 6. **挑战**：实现网页版的人工确认。`/chat` 遇到 `interruptions` 时把 `state.to_string()` 存进 SQLite 并返回待确认信息；
    新增 `POST /chat/approve`，用 `await RunState.from_string(todo_agent, 字符串)` 恢复状态（注意它是异步函数），确认后继续运行。
 
-> 项目实践到此结束。最后一章：[33 · 2026 技术新动向](33-whats-new-2026.md)，看看 AI 和后端领域最近出现了哪些值得关注的新东西。
+> 项目实践到此结束。最后一章：[26 · 2026 技术新动向](26-whats-new-2026.md)，看看 AI 和后端领域最近出现了哪些值得关注的新东西。
 
 ---
 

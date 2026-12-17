@@ -1,9 +1,8 @@
-# 20 · 后端代码组织：FastAPI 项目的分层与拆分
+# 11 · 后端代码组织：FastAPI 项目的分层与拆分
 
-> 18 章讲了前端的工程优雅，这章是 Python 版：目录怎么分层、模块怎么拆、
-> 循环导入怎么破。10 章的"项目结构演进"是预告片，本章是正片。
+> 本章讲 Python 后端的"工程优雅"：目录怎么分层、模块怎么拆、循环导入怎么破。
+> 10 章的"项目结构演进"是预告片，本章是正片。
 > 预计学习时间：3~4 小时。需要 07（整合实战）、09（工程化）、10（测试与结构）。
-> 建议学完 10 章后即可阅读本章，不必等 11 章。
 
 ---
 
@@ -97,7 +96,7 @@ app.include_router(users.router)
 ```
 
 > **要点**：文件按"资源"切，不按"动词"切——`routers/todos.py` 装下 todos 的全部五个接口，
-> 而不是 `create.py / delete.py` 各放一个函数。和 18 章"相关的放一起"同理。
+> 而不是 `create.py / delete.py` 各放一个函数——"相关的东西放在一起"。
 
 ---
 
@@ -193,7 +192,7 @@ def complete(todo_id: int, db=Depends(get_db)):
 ```
 
 注意分界线：**service 返回 None，router 把它翻译成 404**——业务层不认识 HTTP，
-这样同一个 service 将来给定时任务、CLI 脚本、Agent 工具（12 章）复用时都不用改。
+这样同一个 service 将来给定时任务、CLI 脚本、Agent 工具（22 章）复用时都不用改。
 
 ### 演进路线图（对照 10 章）
 
@@ -220,7 +219,7 @@ Python 官方风格指南 PEP 8 中最常用的部分：
 | 模块 / 包（文件夹）| 全小写，短 | `database.py`、`routers/` |
 | "私有"约定 | 单下划线开头 | `_build_query`（提示：外部别用）|
 
-配套工具（对应 18 章的 Prettier）：**Ruff**——Python 界的格式化+检查二合一，
+配套工具：**Ruff**——Python 界的格式化+检查二合一（前端的同类工具 Prettier 在 19 章介绍），
 `pip install ruff` 后 `ruff format .` 一键统一全项目风格，VSCode 也有同名插件可开保存即格式化。
 
 ---
@@ -248,5 +247,7 @@ Python 官方风格指南 PEP 8 中最常用的部分：
    再用"公共下沉"解掉它。
 4. `pip install ruff`，对你的练习项目跑 `ruff format .` 和 `ruff check .`，修掉所有警告。
 
-> 配合阅读：[10 · 测试与项目结构](10-testing-and-structure.md)（结构演进的全景）、
-> [18 · 前端工程组织](18-frontend-engineering.md)（同一套思想的前端版）。
+> 配合阅读：[10 · 测试与项目结构](10-testing-and-structure.md)（结构演进的全景）。
+> 学到 [19 · 前端工程组织](19-frontend-engineering.md) 时你会发现，前端用的是同一套思想。
+>
+> 下一章：[12 · 部署入门](12-deployment.md) —— 把你的 API 放到服务器上，让别人也能访问。

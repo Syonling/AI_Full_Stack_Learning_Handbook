@@ -176,6 +176,17 @@ SELECT COUNT(*) FROM todos WHERE done = 1;
 
 ## 5. 改：UPDATE
 
+> **怎么运行下面的片段？** 第 5、6 节和 8.2、8.3 节的代码都是"片段"，要用到前面创建的 `conn` 和 `cursor`。
+> 最简单的办法：新建一个文件，开头先写这三行，再把片段贴在下面运行：
+>
+> ```python
+> import sqlite3
+> conn = sqlite3.connect("app.db")
+> cursor = conn.cursor()
+> ```
+>
+> 注意别贴在第 4 节代码的 `conn.close()` 之后，连接关闭后再执行会报 `Cannot operate on a closed database`。
+
 ```python
 cursor.execute(
     "UPDATE todos SET title = ?, done = ? WHERE id = ?",
@@ -209,8 +220,15 @@ conn.commit()
 SQLite 默认工作在"事务"模式：**你执行的修改先记在"草稿"里，`commit()` 才真正写入文件。**
 
 ```python
+import sqlite3
+
 conn = sqlite3.connect("app.db")
 cursor = conn.cursor()
+
+# 准备演示用的账户表（只为本例创建，可重复运行）
+cursor.execute("CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY, balance INTEGER)")
+cursor.execute("INSERT OR IGNORE INTO accounts (id, balance) VALUES (1, 500), (2, 0)")
+conn.commit()
 
 try:
     # 一组必须"同生共死"的操作（比如转账：扣钱和加钱必须同时成功）
@@ -234,6 +252,8 @@ finally:
 ### 8.1 用 with 自动管理连接
 
 ```python
+import sqlite3
+
 # with 块结束时自动 commit（出异常则自动 rollback）。注意：不会自动 close
 with sqlite3.connect("app.db") as conn:
     conn.execute("INSERT INTO todos (title) VALUES (?)", ("auto commit",))

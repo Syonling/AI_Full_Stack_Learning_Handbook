@@ -1,6 +1,6 @@
-/* 样式层（对应 docs/14 章）*/
+/* 样式层（对应 docs/15 章）*/
 
-/* 全局基调：几乎所有项目的第一组规则（docs/14 第 3 节）*/
+/* 全局基调：几乎所有项目的第一组规则（docs/15 第 3 节）*/
 * {
     box-sizing: border-box;
     margin: 0;
@@ -28,7 +28,7 @@ body {
     margin-bottom: 20px;
 }
 
-/* 添加表单：Flex 左右布局，输入框撑满剩余空间（docs/14 配方 2）*/
+/* 添加表单：Flex 左右布局，输入框撑满剩余空间（docs/15 配方 2）*/
 .add-form {
     display: flex;
     gap: 8px;
@@ -45,7 +45,7 @@ body {
 }
 
 .add-form input:focus {
-    border-color: #2563eb;      /* 伪类：聚焦高亮（docs/14 第 2 节）*/
+    border-color: #2563eb;      /* 伪类：聚焦高亮（docs/15 第 2 节）*/
 }
 
 button {

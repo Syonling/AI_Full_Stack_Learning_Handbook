@@ -1,13 +1,13 @@
-# 31 · 项目实践①：从 0 手写一个带记忆的 Agent
+# 24 · 项目实践①：从 0 手写一个带记忆的 Agent
 
 > 本章目标：**不用任何 Agent 框架**，只用 Anthropic 官方 SDK + Python 标准库 + SQLite，
 > 写一个"记得你是谁、记得你们聊过什么"的命令行学习助手，并为它写好离线测试。
 > 预计学习时间：4~6 小时。前置：[05 SQLite](05-sqlite-basics.md)、[10 测试](10-testing-and-structure.md)、
-> [12 章第 1~2 节](12-ai-agents.md)（尤其是 2.3 节的手写 Agent 循环）。
+> [22 章第 1~2 节](22-ai-agents.md)（尤其是 2.3 节的手写 Agent 循环）。
 
-> **本章和 12 章的分工**：12 章 2.3 节教你"Agent 循环长什么样"，用的是一次性的天气例子。
+> **本章和 22 章的分工**：22 章 2.3 节教你"Agent 循环长什么样"，用的是一次性的天气例子。
 > 本章**不重复循环原理**，而是把重点放在一个真实 Agent 绕不开的问题上：**记忆**。
-> 用框架实现同样的事情，是下一章 [32](32-agent-with-sdk.md) 的内容，学完可以对照着看。
+> 用框架实现同样的事情，是下一章 [25](25-agent-with-sdk.md) 的内容，学完可以对照着看。
 
 ---
 
@@ -24,7 +24,7 @@
 
 ## 1. 模型是"金鱼"：记忆从哪里来？
 
-先做个实验：用 12 章 1.1 节的代码连续调用两次，第一次说"我叫小林"，第二次问"我叫什么？"——
+先做个实验：用 22 章 1.1 节的代码连续调用两次，第一次说"我叫小林"，第二次问"我叫什么？"——
 模型答不上来。因为 **Messages API 是无状态的**：每次请求都是一张白纸，模型只能看到**这一次请求里你发给它的内容**。
 
 所以，所谓"Agent 的记忆"，本质就一句话：
@@ -69,7 +69,7 @@
 
 ```bash
 mkdir memory_agent && cd memory_agent
-uv init --bare                      # 28 章讲过 uv；用 venv + pip 也完全可以
+uv init --bare                      # 13 章讲过 uv；用 venv + pip 也完全可以
 uv add anthropic
 uv add --dev pytest
 ```
@@ -82,7 +82,7 @@ pip install anthropic pytest
 之后把下文的 `uv run python ...` 换成 `python ...`、`uv run pytest` 换成 `pytest` 即可。
 :::
 
-最终的文件结构（每个文件只管一件事，和 20 章的分层思路一致）：
+最终的文件结构（每个文件只管一件事，和 11 章的分层思路一致）：
 
 ```text
 memory_agent/
@@ -216,7 +216,7 @@ class MemoryStore:
   想回看完整记录随时可以查。
 - **`facts.content` 有 `UNIQUE` 约束** + `ON CONFLICT DO NOTHING`：模型重复记同一句话也不会存两份。
 - **`recall` 故意写得很朴素**：按关键词 `LIKE` 匹配。真实产品会换成"向量检索"（第 8 节），但接口不变。
-- 时间统一用 `datetime.now(timezone.utc)`（和 27 章一致）。
+- 时间统一用 `datetime.now(timezone.utc)`（和 21 章一致）。
 
 ---
 
@@ -289,7 +289,7 @@ def run_tool(store: MemoryStore, name: str, args: dict) -> str:
     raise ValueError(f"未知工具：{name}")
 ```
 
-> **要点**：工具的 `description` 就是你给模型写的"使用说明书"（12 章 2.2 节）。
+> **要点**：工具的 `description` 就是你给模型写的"使用说明书"（22 章 2.2 节）。
 > 这里写清了**什么时候该用**、**什么不该存**（密码、API key）——后者是隐私底线，别指望模型自己想到。
 
 `run_tool` 遇到不认识的工具名会抛异常。异常不在这里处理，而是交给 Agent 层统一转成"工具出错"的结果，下一节会看到。
@@ -378,7 +378,7 @@ class MemoryAgent:
         messages = self.store.history(self.session_id)        # ② 读短期记忆
         messages.append({"role": "user", "content": user_input})
 
-        for _ in range(self.max_turns):                       # ③ Agent 循环（12 章 2.3 节）
+        for _ in range(self.max_turns):                       # ③ Agent 循环（22 章 2.3 节）
             response = self.client.messages.create(
                 model=self.model,
                 max_tokens=16000,
@@ -415,7 +415,7 @@ class MemoryAgent:
         return f"（已达到最大轮数 {self.max_turns}，为安全起见停止。请换个问法再试。）"
 ```
 
-对照第 1.2 节的流程图，`chat()` 里标了 ①~④ 四步。循环本身和 12 章 2.3 节一样，下面只讲**新增的部分**：
+对照第 1.2 节的流程图，`chat()` 里标了 ①~④ 四步。循环本身和 22 章 2.3 节一样，下面只讲**新增的部分**：
 
 ### 5.1 长期记忆的两条路：自动注入 + 按需检索
 
@@ -511,7 +511,7 @@ ant auth login                          # 浏览器登录 Claude Console，不�
 # 或者：export ANTHROPIC_API_KEY="sk-ant-..."（在 platform.claude.com 创建，08 章讲过别写进代码）
 ```
 
-> 如果你同时在用 Claude Code（29 章），它提示自己的 `/login` 快过期时，先在 Claude Code 里运行 `/login`，
+> 如果你同时在用 Claude Code（23 章），它提示自己的 `/login` 快过期时，先在 Claude Code 里运行 `/login`，
 > 否则它可能改用这个 `ant` 登录身份，按 Console 账号计费。
 
 ```bash
@@ -544,7 +544,7 @@ uv run python cli.py day2
 助手 > 你在做记账 App，正在学 FastAPI，用 FastAPI + SQLite 起步就很合适……
 ```
 
-新会话的短期记忆是空的，但长期记忆通过 system 注入了进来。打开 `memory.db`（用 30 章的 SQLite Viewer 插件最方便），
+新会话的短期记忆是空的，但长期记忆通过 system 注入了进来。打开 `memory.db`（用附录 27 章介绍的 SQLite Viewer 插件最方便），
 三张表里的内容和你的对话一一对应。
 
 ---
@@ -697,9 +697,9 @@ uv run pytest -v
 | 缺什么 | 后果 | 改进方向 |
 |---|---|---|
 | 关键词检索 | 问"我用什么语言"查不到"用户喜欢 Python" | 向量检索：把事实转成 embedding，存进 pgvector 等向量库，按语义相似度查 |
-| 没有用户区分 | 所有人共用一个 `facts` 表 | 加 `user_id` 列，所有查询都带上（27 章的登录系统正好用上） |
+| 没有用户区分 | 所有人共用一个 `facts` 表 | 加 `user_id` 列，所有查询都带上（21 章的登录系统正好用上） |
 | system 每轮都变 | 提示词缓存（prompt caching）命中率低，费用偏高 | 把固定的说明放前面、会变的事实放后面，或改用追加 `role: "system"` 消息的方式 |
-| 只能命令行用 | 前端没法接 | 包成 FastAPI 的 `POST /chat` 接口（32 章会做） |
+| 只能命令行用 | 前端没法接 | 包成 FastAPI 的 `POST /chat` 接口（25 章会做） |
 | 没有 Eval | 改了提示词不知道变好还是变坏 | 准备一组固定问题，定期跑、人工或用模型打分 |
 
 ### 8.1 进阶：开启自动兜底（fallbacks）
@@ -741,7 +741,7 @@ def echo_content(content):
 
 - **Memory tool**：Claude API 内置的记忆工具，模型通过它在一个"记忆目录"里读写文件，存储由你的代码实现。
 - **服务器端 Compaction**：上下文接近上限时由 API 自动压缩旧对话，作用相当于本章的 `_maybe_summarize`。
-- **OpenAI Agents SDK 的 Sessions**：一行代码把对话历史存进 SQLite，32 章会用到。
+- **OpenAI Agents SDK 的 Sessions**：一行代码把对话历史存进 SQLite，25 章会用到。
 
 ---
 
@@ -770,7 +770,7 @@ def echo_content(content):
 5. **找 bug**：如果把 `KEEP_RECENT` 改成 9 会发生什么？先推理，再写一个测试验证你的推理。
 6. **挑战**：给 `MemoryStore` 加 `user_id`，让两个用户的长期记忆互相隔离。
 
-> 下一章：[32 · 项目实践②：用官方 SDK 写 Agent](32-agent-with-sdk.md)——用 OpenAI Agents SDK 和 Claude Agent SDK 实现一个能操作 Todo API 的助手，
+> 下一章：[25 · 项目实践②：用官方 SDK 写 Agent](25-agent-with-sdk.md)——用 OpenAI Agents SDK 和 Claude Agent SDK 实现一个能操作 Todo API 的助手，
 > 你会发现本章手写的很多东西，SDK 一行就给了。
 
 ---

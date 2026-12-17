@@ -1,8 +1,8 @@
-# 28 · Poetry 与 Docker 入门：管好依赖，打包环境
+# 13 · Poetry 与 Docker 入门：管好依赖，打包环境
 
 > 本章目标：用 **Poetry** 可靠地管理 Python 依赖，用 **Docker / Docker Compose** 把整个运行环境打包成"一条命令就能跑"。
-> 预计学习时间：3~4 小时。属于「基础工具」组，**学完 01 章就能读第 1~3 节**；第 4~6 节的 Docker 部分建议跑通 07 章的 demo 之后再读。
-> 和 11 章的分工：11 章讲"怎么把 API 部署上线"，本章讲"开发时怎么用 Docker 让环境省心"，两章互相引用、不重复。
+> 预计学习时间：3~4 小时。前置：01（venv / pip）、07（demo 项目）、08（配置与环境变量）、12（Dockerfile）。
+> 和 12 章的分工：12 章讲"怎么把 API 部署上线"，本章讲"开发时怎么用 Docker 让环境省心"，两章互相引用、不重复。
 
 ---
 
@@ -96,7 +96,7 @@ package-mode = false
 
 ```bash
 poetry add fastapi uvicorn pydantic-settings     # 运行依赖
-poetry add --group dev pytest httpx ruff          # 开发依赖（只在开发时需要）
+poetry add --group dev pytest httpx2 ruff          # 开发依赖（只在开发时需要）
 
 poetry remove httpx --group dev                   # 删除（它带进来的间接依赖也会一起清掉）
 ```
@@ -199,7 +199,7 @@ uv run pytest                    # ≈ poetry run
 
 ## 4. Docker 核心概念（开发者视角）
 
-11 章用"菜谱 / 冷冻便当 / 加热的那一份"类比了 Dockerfile / 镜像 / 容器。这里补全另外两个你每天都会碰到的概念：
+12 章用"菜谱 / 冷冻便当 / 加热的那一份"类比了 Dockerfile / 镜像 / 容器。这里补全另外两个你每天都会碰到的概念：
 
 | 概念 | 是什么 | 不懂它会怎样 |
 |---|---|---|
@@ -247,7 +247,7 @@ docker system prune             # 清理已停止的容器和无用镜像（⚠�
 
 ### 5.1 给 demo 写一个 compose.yaml
 
-先确认 `demo/` 下已经有 11 章第 3.2 节的 `Dockerfile` 和 `.dockerignore`，然后在 `demo/` 下新建 `compose.yaml`：
+先确认 `demo/` 下已经有 12 章第 3.2 节的 `Dockerfile` 和 `.dockerignore`，然后在 `demo/` 下新建 `compose.yaml`：
 
 ```yaml
 services:
@@ -260,7 +260,7 @@ services:
       DB_FILENAME: data/todos.db    # 让数据库文件落进下面挂载的卷里
     volumes:
       - todo-data:/code/data        # 等价于 -v todo-data:/code/data
-    restart: unless-stopped         # 崩溃自动重启（11 章"进程守护"的 Docker 版）
+    restart: unless-stopped         # 崩溃自动重启（12 章"进程守护"的 Docker 版）
 
 volumes:
   todo-data:                        # 声明一个具名卷
@@ -333,7 +333,7 @@ EXPOSE 8000
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-> **要点**："先复制依赖文件、安装，再复制代码"这个顺序是 Dockerfile 的头号优化技巧（11 章也是这样写的）。
+> **要点**："先复制依赖文件、安装，再复制代码"这个顺序是 Dockerfile 的头号优化技巧（12 章也是这样写的）。
 > 改了业务代码重新构建时，耗时最长的"安装依赖"这一步会命中缓存，几秒就构建完。
 
 ---
@@ -348,7 +348,7 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 | `The command "shell" does not exist` | Poetry 2.x 移除了 shell | 用 `eval $(poetry env activate)` 或 `poetry run` |
 | VS Code 找不到 Poetry 装的包 | 编辑器用的是别的解释器 | 命令面板 → *Python: Select Interpreter* → 选项目里的 `.venv` |
 | `Cannot connect to the Docker daemon` | Docker Desktop 没启动 | 打开 Docker Desktop（或 `colima start`） |
-| `port is already allocated` | 本机端口被占（可能是本地 uvicorn 还开着） | 关掉占用者（26 章三步剧本），或改成 `"8001:8000"` |
+| `port is already allocated` | 本机端口被占（可能是本地 uvicorn 还开着） | 关掉占用者（附录 28 章的三步剧本），或改成 `"8001:8000"` |
 | `docker compose down` 后数据没了 | 用了 `down -v`，或数据库文件没放进卷 | 确认 `DB_FILENAME` 指向卷挂载的目录 |
 
 ---
@@ -364,4 +364,6 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
    再 `down -v`，确认数据被清空——亲手理解"卷"。
 5. （挑战）按第 5.2 节在 compose 里加一个 PostgreSQL 服务，用 `docker compose exec db psql -U postgres` 连上它。
 
-> 下一章：[29 · AI 编程助手与 Harness](29-ai-coding-harness.md)——让 AI 帮你写代码，并且让它写得靠谱。
+> 工程化落地到此结束，后端部分告一段落。
+>
+> 下一章：[14 · HTML 基础](14-html-basics.md) —— 开始前端篇：给你的 API 做一个看得见、点得动的页面。

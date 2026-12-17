@@ -233,7 +233,7 @@ def calc_total(items):
 | `logger.debug` 不显示 | 默认级别是 WARNING | `basicConfig(level=logging.DEBUG)` |
 | 日志重复输出两遍 | `basicConfig` 被调用多次 / handler 加了两次 | 只在程序入口配置一次 |
 | 日志文件乱码 | 没指定编码 | handler 加 `encoding="utf-8"` |
-| `breakpoint()` 忘了删，程序卡住 | —— | 提交前全局搜索 `breakpoint`；或用 Ruff 自动检查（`ruff check --select T100 .`，20 章介绍 Ruff） |
+| `breakpoint()` 忘了删，程序卡住 | —— | 提交前全局搜索 `breakpoint`；或用 Ruff 自动检查（`ruff check --select T100 .`，11 章介绍 Ruff） |
 | 中文日志在某些终端乱码 | 终端编码问题 | 用 VSCode 内置终端；文件输出指定 utf-8 |
 
 ---
