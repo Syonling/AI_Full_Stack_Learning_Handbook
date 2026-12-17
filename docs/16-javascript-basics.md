@@ -11,7 +11,7 @@
 2. 掌握变量、函数、数组、对象——并知道和 Python 的对应关系
 3. 会操作 DOM：查找元素、改内容、改样式、增删节点
 4. 会监听事件（点击、输入、提交）
-5. 能完整看懂 14 章 Audio Book 原型（main.html）里那段 `<script>`
+5. 能完整看懂 14 章小助手页面（chat.html）里那段 `<script>`
 
 ---
 
@@ -23,7 +23,7 @@
     <script src="app.js" defer></script>
 </head>
 
-<!-- 方式 2：<script> 标签放在 </body> 前（Audio Book 原型 main.html 是这种，效果同 defer）-->
+<!-- 方式 2：<script> 标签放在 </body> 前（小助手页面 chat.html 是这种，效果同 defer）-->
 <body>
     ...页面内容...
     <script>
@@ -144,7 +144,7 @@ const target = todos.find((t) => t.id === 2);   // 找不到返回 undefined
 ```
 
 注意这个模式：**`map(箭头函数)`——把函数作为参数传进去**。
-Audio Book 原型里 `data.map(item => item.text).join("\n")` 就是它：提取每条的 text，再用换行拼起来。
+小助手的"查看记录"里 `data.map((m) => m.reply).join("\n")` 就是它：提取每条记录的 reply，再用换行拼起来。
 
 ---
 
@@ -156,23 +156,23 @@ DOM（Document Object Model）= 浏览器把 HTML 解析成的**对象树**，JS
 
 ```javascript
 // 现代首选：querySelector，参数就是 CSS 选择器（15 章白学了吗！）
-const btn = document.querySelector("#submitButton");   // 按 id 找
+const btn = document.querySelector("#sendButton");   // 按 id 找
 const card = document.querySelector(".card");          // 按 class 找第一个
 const items = document.querySelectorAll("li");         // 找全部（可遍历）
 
-// 老写法（Audio Book 原型 main.html 用的这种，效果一样）
-const btn2 = document.getElementById("submitButton");
+// 老写法（小助手页面 chat.html 用的这种，效果一样）
+const btn2 = document.getElementById("sendButton");
 ```
 
 ### 5.2 读写内容与样式
 
 ```javascript
-const output = document.querySelector("#outputText");
+const output = document.querySelector("#chatLog");
 
 output.textContent = "纯文本，最安全";        // 内容会被原样显示
 output.innerHTML = "<b>能解析 HTML 标签</b>";  // ⚠️ 别把用户输入放进来（XSS 攻击入口）
 
-const input = document.querySelector("#inputText");
+const input = document.querySelector("#messageInput");
 input.value;                                  // 表单元素取值用 .value 不是 textContent！
 
 // 改样式：优先用 classList 切换预先写好的 CSS 类（样式归 CSS 管）
@@ -199,7 +199,7 @@ li.remove();                                  // 删除
 ## 6. 事件：让页面响应操作
 
 ```javascript
-const btn = document.querySelector("#submitButton");
+const btn = document.querySelector("#sendButton");
 
 // addEventListener(事件名, 触发时执行的函数)
 btn.addEventListener("click", () => {
@@ -224,27 +224,32 @@ form.addEventListener("submit", (event) => {
 
 ---
 
-## 7. 综合解读：Audio Book 原型的脚本
+## 7. 综合解读：小助手页面的脚本
 
 现在逐行看懂它（简化注释版）：
 
 ```javascript
-const inputText = document.getElementById('inputText');     // 5.1 查找元素
-const outputText = document.getElementById('outputText');
-const submitButton = document.getElementById('submitButton');
+const messageInput = document.getElementById('messageInput');   // 5.1 查找元素
+const chatLog = document.getElementById('chatLog');
+const sendButton = document.getElementById('sendButton');
 
-submitButton.addEventListener('click', async () => {        // 6. 监听点击
-    const input = inputText.value;                           // 5.2 表单取值
+sendButton.addEventListener('click', async () => {              // 6. 监听点击
+    const text = messageInput.value;                             // 5.2 表单取值
 
-    const response = await fetch("/story", {                 // ← 17 章的主角：发请求
+    const response = await fetch("http://127.0.0.1:8000/chat", { // ← 17 章的主角：发请求
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: input }),
+        body: JSON.stringify({ text: text }),
     });
-    const data = await response.json();
-    outputText.textContent = data.message;                   // 5.2 写回页面
+    const data = await response.json();                          // 后端回 {"reply": "..."}
+    chatLog.textContent = `你：${text}\n小助手：${data.reply}`;   // 2. 模板字符串 + 5.2 写回页面
+    messageInput.value = "";                                     // 清空输入框，等下一句
 });
 ```
+
+> 小细节：`\n` 换行符在 div 里默认会被当成空格。想让它真的换行，给 `#chatLog` 加一行 CSS：`white-space: pre-line;`。
+>
+> 页面只负责"把话发出去、把回复显示出来"；**"听懂这句话、决定用哪个工具"全在后端**——17 章练习 4 你会亲手写它。
 
 只剩 `fetch / async / await / JSON` 四个概念没讲——它们就是下一章的全部内容。
 
@@ -252,7 +257,7 @@ submitButton.addEventListener('click', async () => {        // 6. 监听点击
 
 ## 8. 三件后面必用的散装武器
 
-这三样在真实前端项目里高频出现（17 章练习、轮询后台任务状态、播放进度刷新……），提前备好：
+这三样在真实前端项目里高频出现（17 章练习、轮询后台任务状态、聊天界面的"正在输入…"提示……），提前备好：
 
 ### 8.1 定时器：setTimeout / setInterval
 
@@ -272,7 +277,7 @@ clearTimeout(id1);
 clearInterval(id2);
 ```
 
-记住这个模式——**"开定时器时就想好谁来 clear 它"**。"每秒查一次任务好了没"的轮询、播放器的进度刷新
+记住这个模式——**"开定时器时就想好谁来 clear 它"**。"每秒查一次任务好了没"的轮询、页面上走动的时钟
 全靠 setInterval，而它们的 bug 也几乎全是"忘了 clear"。
 
 ### 8.2 展开运算符 `...`
@@ -294,13 +299,13 @@ const updated = { ...todo, done: true };   // 复制对象并覆盖某字段（�
 从对象/数组里"按名提取"，少写一堆 `xxx.yyy`：
 
 ```javascript
-const clip = { audio_id: 3, start_seconds: 4.5, duration: 10 };
+const msg = { id: 3, user_text: "现在几点", reply: "现在是 15:32" };
 
-const { audio_id, duration } = clip;       // 一次取出两个字段
-console.log(audio_id, duration);           // 3 10
+const { user_text, reply } = msg;          // 一次取出两个字段
+console.log(user_text, reply);             // 现在几点 现在是 15:32
 
 // 函数参数直接解构（回调里特别顺手）
-const summarize = ({ audio_id, duration }) => `#${audio_id}: ${duration}s`;
+const toLine = ({ user_text, reply }) => `你：${user_text} → 小助手：${reply}`;
 
 // 数组解构
 const [first, second] = ["a", "b", "c"];   // first="a", second="b"

@@ -177,17 +177,24 @@ HTML（HyperText Markup Language）不是编程语言，是**标记语言**—�
 
 ## 6. 实例解读：一个真实的迷你项目前端
 
-来看一个真实的迷你项目页面——「Audio Book」：一个文本框提交故事、一个按钮查询故事列表。
-后面 16 章会逐行解读它的脚本，17、18 章的练习会让你亲手把它做成完整的前后端应用（下文把这个页面文件称为 `main.html`）。
+来看一个贯穿前端篇的迷你项目页面——「小助手」：一个经典的**聊天机器人**界面。
+输入框里发一句话（"现在几点""算 3 * 4""记住 买牛奶"），小助手回你一句；另一个按钮查看全部聊天记录。
+
+聊天机器人是 AI 领域最经典的入门课题之一（1966 年的 ELIZA 就是靠"认关键词、套回复"骗过了不少人）。
+我们的小助手也先走这条路：**看关键词 → 挑一个"工具"（报时 / 计算器 / 记笔记）→ 执行 → 回复**。
+这个"挑工具、用工具"的骨架，正是后面 AI 开发篇里 Agent 的雏形——到时候你只需要把"看关键词"换成大模型来判断。
+
+后面 16 章会逐行解读它的脚本，17、18 章的练习会让你亲手把它做成完整的前后端应用（下文把这个页面文件称为 `chat.html`）。
 现在你应该能完整看懂它的结构了：
 
 ```html
-<form id="textinput">                          <!-- 一个表单 -->
-    <textarea name="input" id="inputText"></textarea>   <!-- 多行输入框 -->
-    <button type="button" id="submitButton">Submit</button>
+<form id="chatForm">                           <!-- 一个表单 -->
+    <input type="text" name="message" id="messageInput"
+           placeholder="试试：现在几点 / 算 3 * 4 / 记住 买牛奶">   <!-- 单行输入框 + 灰色提示语 -->
+    <button type="button" id="sendButton">发送</button>
 </form>
-<button type="button" id="inquiryButton">Inquiry</button>
-<div id="outputText"></div>                    <!-- 空容器，等 JS 往里填内容 -->
+<button type="button" id="historyButton">查看记录</button>
+<div id="chatLog"></div>                       <!-- 空容器，等 JS 往里填内容 -->
 ```
 
 注意细节：按钮写了 `type="button"`——因为按钮在 `<form>` 里默认是 `type="submit"`，

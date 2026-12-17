@@ -280,9 +280,45 @@ loadTodos();                                 // 打开页面先加载一次
 1. 加"只看未完成"过滤按钮（提示：GET `/todos?done=false`，07 章的查询参数终于被前端用上了）。
 2. 把 `alert` 错误提示改成页面顶部的红色横幅 div，3 秒后自动消失（`setTimeout`）。
 3. 双击标题进入编辑模式，改完回车发 PUT 更新 title（提示：`dblclick` 事件 + 临时替换成 input）。
-4. **终极练习（AudioBook 前传）**：不看 demo，从零实现 14 章第 6 节那个 Audio Book 迷你应用的完整前后端——
-   后端两个接口：`POST /story`（接收 `{"text": ...}` 存入 SQLite）、`GET /story`（返回全部故事列表）；
-   前端一个页面：textarea + Submit 提交 + Inquiry 查询展示。
-   做完它，你就具备了独立做一个小型全栈应用的能力。
+4. **终极练习（Agent 前传）：规则版聊天小助手**——不看 demo，从零实现 14 章第 6 节那个小助手的完整前后端。
+   做完它，你就具备了独立做一个小型全栈应用的能力，也提前搭好了 AI Agent 的骨架。
+
+   **后端（一个 `main.py`）**
+
+   | 接口 | 做什么 |
+   |---|---|
+   | `POST /chat` | 接收 `{"text": "..."}`，交给"规则大脑"决定用哪个工具，把这一问一答存进 SQLite 的 `messages` 表，返回 `{"reply": "..."}` |
+   | `GET /chat` | 返回全部聊天记录 `[{"id": 1, "user_text": "...", "reply": "..."}, ...]` |
+
+   小助手的"工具"就是几个普通 Python 函数，"规则大脑"用 if/elif 看关键词挑工具：
+
+   ```python
+   def decide(text: str) -> str:
+       """规则大脑：看关键词，决定调用哪个工具，返回回复文字。"""
+       text = text.strip()
+       if "几点" in text or "时间" in text:
+           return tool_time()               # 报时：datetime.now().strftime("%H:%M")
+       if text.startswith("算 "):
+           return tool_calc(text[2:])       # 计算器："3 * 4" → "3 * 4 = 12"
+       if text.startswith("记住 "):
+           return tool_remember(text[3:])   # 记笔记：存进 SQLite 的 notes 表
+       if "记了什么" in text:
+           return tool_list_notes()         # 读笔记：把 notes 表里的内容拼成一句话
+       return "我还听不懂😅 试试：现在几点 / 算 3 * 4 / 记住 买牛奶 / 我让你记了什么"
+   ```
+
+   四个 `tool_xxx` 函数留给你写。计算器的提示：`"3 * 4".split()` 得到 `["3", "*", "4"]`，
+   用 `float()` 转数字（转不了会抛 `ValueError`，01 章的 try/except 接住它），再用 if/elif 判断 `+ - * /`；
+   **除数为 0 要友好提示**。⚠️ 千万别用 `eval(text)` 偷懒：它会把用户输入当 Python 代码执行，等于把服务器钥匙交给陌生人。
+
+   **前端（一个 `chat.html`）**：输入框 + "发送"按钮（16 章第 7 节的脚本）+ "查看记录"按钮
+   （`GET /chat` 后用 `map` + `join` 把记录拼成多行文字，显示在 `#chatLog` 里，记得加 16 章提到的 `white-space: pre-line;` 让换行生效）。别忘了后端要配 CORS（06 章）。
+
+   **验收**：依次发送"现在几点""算 3 * 4""算 1 / 0""算 a + 1""记住 买牛奶""我让你记了什么""你好"，
+   每句都有合理回复、没有一句让后端报 500；重启后端再点"查看记录"，之前的对话都还在。
+   进阶：给 `decide()` 写几个 pytest 用例（10 章）——它是纯函数，最好测。
+
+   > 💡 **想一想**：小助手"下一步做什么"是谁决定的？是你写死的 if/elif。到 22 章你会知道，
+   > 这种程序叫**工作流**；把 `decide()` 换成"让大模型来挑工具"，它就成了真正的 **Agent**——工具函数一行都不用改。
 
 > 下一章：[18 · Vue 3 入门](18-vue-basics.md) —— 体验框架如何把本章 100 行 DOM 代码变成 30 行。

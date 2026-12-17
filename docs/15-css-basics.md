@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<!-- 方式 2：<style> 标签（适合单文件小页面，14 章那个 Audio Book 原型 main.html 就是这种）-->
+<!-- 方式 2：<style> 标签（适合单文件小页面，14 章那个小助手页面 chat.html 就是这种）-->
 <head>
     <style>
         p { color: gray; }
@@ -270,6 +270,6 @@ Elements 面板选中元素后，右侧 **Styles** 区域：
 2. 把"我在学的技术"列表改造成卡片：白底、圆角、阴影（`box-shadow: 0 1px 3px rgba(0 0 0 / 0.1)`）、hover 时背景微变。
 3. 用 Flex 实现一个顶部导航栏：左边站点名，右边三个链接，垂直居中，两端对齐。
 4. 加一个媒体查询：屏幕小于 600px 时，第 3 题的导航改为垂直堆叠（`flex-direction: column`）。
-5. 把 14 章第 6 节的 Audio Book 原型抄成一个 `main.html`，用本章知识美化它：按钮 hover 效果、输出区圆角卡片化——全部先在 F12 里调好再抄回代码。
+5. 把 14 章第 6 节的小助手页面抄成一个 `chat.html`，用本章知识美化它：输入框和"发送"按钮用 Flex 排成一行（输入框占满剩余宽度：`flex: 1`）、按钮 hover 效果、`#chatLog` 对话区做成圆角卡片——全部先在 F12 里调好再抄回代码。
 
 > 下一章：[16 · JavaScript 基础](16-javascript-basics.md) —— 让页面动起来。
