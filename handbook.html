@@ -1736,7 +1736,7 @@ for _ in range(10):   # 而不是 while True
  code:`<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">              <!-- 没有它中文乱码 -->
+    <meta charset="UTF-8">              \x3C!-- 没有它中文乱码 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>页面标题</title>
 </head>
@@ -1762,7 +1762,7 @@ for _ in range(10):   # 而不是 while True
 <a href="./about.html">站内相对路径</a>
 
 <img src="cat.png" alt="一只橘猫">
-<!-- 路径相对的是 HTML 文件的位置 -->`},
+\x3C!-- 路径相对的是 HTML 文件的位置 -->`},
 
 {cat:"html", title:"语义化标签", kw:"header nav main section footer article 语义 div汤",
  desc:"结构自带含义：SEO 更好、读屏可用、代码可读。纯分组才用 div。",
@@ -1812,8 +1812,8 @@ for _ in range(10):   # 而不是 while True
  code:`<p id="intro">id 一个元素一个，全页面唯一</p>
 <p class="highlight big">class 可重复，可多个（空格分隔）</p>
 
-<!-- CSS:  #intro {}   .highlight {} -->
-<!-- JS:   querySelector("#intro") -->`},
+\x3C!-- CSS:  #intro {}   .highlight {} -->
+\x3C!-- JS:   querySelector("#intro") -->`},
 
 {cat:"html", title:"div 与 span", kw:"块级 行内 容器 block inline",
  desc:"div 块级（独占一行）用于分组；span 行内（嵌在文字里）。",
@@ -1830,7 +1830,7 @@ Cmd + Shift + C   箭头模式：点页面任意元素跳到代码
 
 {cat:"html", title:"HTML 注释与转义", kw:"comment 注释 特殊字符 escape",
  desc:"注释用户看不到但源码可见——别写密码。特殊字符要转义。",
- code:`<!-- 这是注释 -->
+ code:`\x3C!-- 这是注释 -->
 
 &lt;   显示 <
 &gt;   显示 >
@@ -1840,13 +1840,13 @@ Cmd + Shift + C   箭头模式：点页面任意元素跳到代码
 /* ── CSS ─────────────────────────────── */
 {cat:"css", title:"三种引入方式", kw:"link style 行内 外部样式表",
  desc:"正式项目用外部文件；行内样式尽量避免。",
- code:`<!-- ✅ 外部文件（标准做法）-->
+ code:`\x3C!-- ✅ 外部文件（标准做法）-->
 <link rel="stylesheet" href="style.css">
 
-<!-- 单文件小页面可用 -->
+\x3C!-- 单文件小页面可用 -->
 <style> p { color: gray; } </style>
 
-<!-- ❌ 行内：无法复用 -->
+\x3C!-- ❌ 行内：无法复用 -->
 <p style="color: red;">避免</p>`},
 
 {cat:"css", title:"基础选择器", kw:"selector 元素 类 id 后代",
@@ -1976,7 +1976,7 @@ vw/vh 视口宽/高的 1%：height: 100vh 满屏`},
 /* ── JavaScript ─────────────────────────────── */
 {cat:"js", title:"引入 JS 与 console.log", kw:"script defer 控制台 print",
  desc:"script 加 defer（或放 body 底部）等 HTML 解析完再执行。console.log ≈ print。",
- code:`<script src="app.js" defer></script>
+ code:`\x3Cscript src="app.js" defer><\/script>
 
 console.log("Hello");        // 输出在 F12 Console 面板
 console.log("值是:", value); // 可以多个参数`,
@@ -2172,7 +2172,7 @@ const fmt = ({ audio_id, duration }) => \`#\${audio_id}: \${duration}s\`;`},
 
 {cat:"js", title:"ES Modules 页面必须用服务器跑", kw:"import export type module http.server file 双击",
  desc:"用了 import/export 的页面不能双击（file://）打开——起个本地静态服务器。",
- code:`<script src="js/main.js" type="module" defer></script>
+ code:`\x3Cscript src="js/main.js" type="module" defer><\/script>
 
 # 在前端目录起服务器：
 python3 -m http.server 3000
